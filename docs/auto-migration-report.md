@@ -445,14 +445,14 @@ bash scripts/run_devices.sh npu_optimize "8 12"
 
 ## 附录 B：交付物清单
 
-- 本报告：[auto-migration-report.md](migration-lab/reports/auto-migration-report.md)
-- 过程监控：[monitor-log.md](migration-lab/reports/monitor-log.md)
+- 本报告：[auto-migration-report.md](auto-migration-report.md)
+- 过程监控：[monitor-log.md](monitor-log.md)
 - Skill 作用主线：本报告 §1 + 台账明细 附录 D
-- Skill 台账：[skill-usage.jsonl](migration-lab/skill-usage/skill-usage.jsonl) / [明细表](migration-lab/reports/skill-usage-table.md)
-- Pocket2Mol：[track_report.md](migration-lab/runs/pocket2mol/track_report.md)、[baseline.json](migration-lab/runs/pocket2mol/baseline.json)、[patch](migration-lab/runs/pocket2mol/migration/patches/pocket2mol_npu.patch)、[metrics.json](migration-lab/runs/pocket2mol/optimize/metrics.json)
-- ProSST：[track_report.md](migration-lab/runs/prosst/track_report.md)、[baseline.json](migration-lab/runs/prosst/baseline.json)、[metrics.json](migration-lab/runs/prosst/optimize/metrics.json)、[diff_and_workarounds.md](migration-lab/runs/prosst/migration/diff_and_workarounds.md)
-- **量化器 NPU 可行性/优化**：[quantizer-npu-feasibility.md](migration-lab/reports/quantizer-npu-feasibility.md)；数据：[quantizer_npu_probe.json](migration-lab/verify/quantizer_npu_probe.json)、[final_e2e.json](migration-lab/verify/final_e2e.json)、[quantizer_fast.json](migration-lab/verify/quantizer_fast.json)、[quantizer_fast_graph.json](migration-lab/verify/quantizer_fast_graph.json)、[e2e_graph_fwd.json](migration-lab/verify/e2e_graph_fwd.json)；脚本：[probe_quantizer_npu.py](migration-lab/scripts/probe_quantizer_npu.py)、[probe_final_e2e.py](migration-lab/scripts/probe_final_e2e.py)、[probe_quantizer_fast.py](migration-lab/scripts/probe_quantizer_fast.py)、[probe_quantizer_fast_graph.py](migration-lab/scripts/probe_quantizer_fast_graph.py)、[probe_e2e_graph_fwd.py](migration-lab/scripts/probe_e2e_graph_fwd.py)
-- 独立复核：[verify/](migration-lab/verify/)
+- Skill 台账：[skill-usage.jsonl](../skill-usage/skill-usage.jsonl) / [明细表](skill-usage-table.md)
+- Pocket2Mol：[track_report.md](../pocket2mol/results/track_report.md)、[baseline.json](../pocket2mol/results/baseline.json)、[patch](../pocket2mol/patches/pocket2mol_npu.patch)、[metrics.json](../pocket2mol/results/optimize/metrics.json)
+- ProSST：[track_report.md](../prosst/results/track_report.md)、[baseline.json](../prosst/results/baseline.json)、[metrics.json](../prosst/results/optimize/metrics.json)、[diff_and_workarounds.md](../prosst/migration/diff_and_workarounds.md)
+- **量化器 NPU 可行性/优化**：[quantizer-npu-feasibility.md](quantizer-npu-feasibility.md)；数据：[quantizer_npu_probe.json](../prosst/results/verify/quantizer_npu_probe.json)、[final_e2e.json](../prosst/results/verify/final_e2e.json)、[quantizer_fast.json](../prosst/results/verify/quantizer_fast.json)、[quantizer_fast_graph.json](../prosst/results/verify/quantizer_fast_graph.json)、[e2e_graph_fwd.json](../prosst/results/verify/e2e_graph_fwd.json)；脚本：[probe_quantizer_npu.py](../prosst/scripts/optimize/probe_quantizer_npu.py)、[probe_final_e2e.py](../prosst/scripts/optimize/probe_final_e2e.py)、[probe_quantizer_fast.py](../prosst/scripts/optimize/probe_quantizer_fast.py)、[probe_quantizer_fast_graph.py](../prosst/scripts/optimize/probe_quantizer_fast_graph.py)、[probe_e2e_graph_fwd.py](../prosst/scripts/optimize/probe_e2e_graph_fwd.py)
+- 独立复核：[verify/](../prosst/results/verify/)
 - 远程产物：`/root/npu-migration-lab/runs/{pocket2mol,prosst}/`（本地同名同内容）
 
 ---
@@ -461,7 +461,7 @@ bash scripts/run_devices.sh npu_optimize "8 12"
 ## 附录 C：后续追问 —— 结构量化器能否迁移到 NPU（实测）
 
 > 问题：「CPU 结构量化器是否有方法迁移到 NPU？」
-> 详细版：[quantizer-npu-feasibility.md](migration-lab/reports/quantizer-npu-feasibility.md)；数据：[quantizer_npu_probe.json](migration-lab/verify/quantizer_npu_probe.json)、[final_e2e.json](migration-lab/verify/final_e2e.json)、[quantizer_fast.json](migration-lab/verify/quantizer_fast.json)、[e2e_graph_fwd.json](migration-lab/verify/e2e_graph_fwd.json)。设备 Phy-ID 8，threads=1，canary 通过。
+> 详细版：[quantizer-npu-feasibility.md](quantizer-npu-feasibility.md)；数据：[quantizer_npu_probe.json](../prosst/results/verify/quantizer_npu_probe.json)、[final_e2e.json](../prosst/results/verify/final_e2e.json)、[quantizer_fast.json](../prosst/results/verify/quantizer_fast.json)、[e2e_graph_fwd.json](../prosst/results/verify/e2e_graph_fwd.json)。设备 Phy-ID 8，threads=1，canary 通过。
 
 ### C.1 结论
 
