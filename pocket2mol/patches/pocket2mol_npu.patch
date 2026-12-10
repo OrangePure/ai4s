@@ -1,0 +1,842 @@
+diff --git a/models/common.py b/models/common.py
+index 24fb609..5371c8f 100644
+--- a/models/common.py
++++ b/models/common.py
+@@ -1,11 +1,17 @@
+-import math
++import math
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+ from torch.nn.modules.loss import _WeightedLoss
+-from torch_scatter import scatter_mean, scatter_add
+-from torch_geometric.nn import knn, knn_graph
+-# from torch_geometric.nn.pool import knn_graph
++try:
++    from utils.scatter_shim import scatter_mean, scatter_add
++except ImportError:  # pragma: no cover
++    from ..utils.scatter_shim import scatter_mean, scatter_add
++# PyG 2.8 delegates knn/knn_graph/radius to pyg-lib (no Ascend NPU build).
++try:
++    from utils.pyg_shim import knn, knn_graph
++except ImportError:  # pragma: no cover - repo root not on sys.path
++    from ..utils.pyg_shim import knn, knn_graph
+ import numpy as np
+ 
+ def split_tensor_by_batch(x, batch, num_graphs=None):
+diff --git a/models/encoders/cftfm.py b/models/encoders/cftfm.py
+index 97932c9..55f2434 100644
+--- a/models/encoders/cftfm.py
++++ b/models/encoders/cftfm.py
+@@ -1,6 +1,9 @@
+-import torch
++import torch
+ from torch.nn import Module, ModuleList, LeakyReLU, LayerNorm
+-from torch_scatter import scatter_sum
++try:
++    from utils.scatter_shim import scatter_sum
++except ImportError:  # pragma: no cover
++    from ...utils.scatter_shim import scatter_sum
+ from math import pi as PI
+ 
+ from models.common import GaussianSmearing, EdgeExpansion
+diff --git a/models/fields/classifier.py b/models/fields/classifier.py
+index 524578c..443fcc7 100644
+--- a/models/fields/classifier.py
++++ b/models/fields/classifier.py
+@@ -1,6 +1,9 @@
+-import torch
++import torch
+ from torch.nn import Module, Sequential, LayerNorm
+-from torch_scatter import scatter_add, scatter_softmax, scatter_sum
++try:
++    from utils.scatter_shim import scatter_add, scatter_softmax, scatter_sum
++except ImportError:  # pragma: no cover
++    from ...utils.scatter_shim import scatter_add, scatter_softmax, scatter_sum
+ 
+ from math import pi as PI
+ 
+diff --git a/models/maskfill.py b/models/maskfill.py
+index 4f44e74..fe91f57 100644
+--- a/models/maskfill.py
++++ b/models/maskfill.py
+@@ -1,4 +1,4 @@
+-import torch
++import torch
+ from torch.nn import Module
+ from torch.nn import functional as F
+ 
+@@ -10,6 +10,7 @@ from .frontier import FrontierLayerVN
+ from .position import PositionPredictor
+ # from .debug import check_true_bonds_len, check_pred_bonds_len
+ from utils.misc import unique
++from utils.npu_compat import multinomial  # NPU: torch.multinomial aicpu kernel is broken
+ 
+ class MaskFillModelVN(Module):
+ 
+@@ -138,7 +139,7 @@ class MaskFillModelVN(Module):
+                 p_frontier_in_compose_sf = torch.zeros_like(p_frontier_in_compose)
+                 p_frontier_in_compose_sf[idx_frontier] = F.softmax(p_frontier / frontier_scale, dim=0)
+                 p_frontier_in_compose[idx_frontier] = p_frontier
+-                idx_focal_in_compose = p_frontier_in_compose_sf.multinomial(num_samples=n_samples, replacement=True)
++                idx_focal_in_compose = multinomial(p_frontier_in_compose_sf, num_samples=n_samples, replacement=True)
+                 p_focal = p_frontier_in_compose[idx_focal_in_compose]
+             else:  # get all frontiers as focal
+                 idx_focal_in_compose = torch.nonzero(ind_frontier)[:, 0]
+@@ -209,7 +210,7 @@ class MaskFillModelVN(Module):
+             has_atom_prob =  (1 - 1 / (1 + torch.exp(y_query_pred).sum(-1)))
+             has_atom_prob = torch.repeat_interleave(has_atom_prob, n_samples, dim=0)  # n_query * n_samples
+             y_query_pred = F.softmax(y_query_pred, dim=-1)
+-            element_pred = y_query_pred.multinomial(n_samples, replacement=True).reshape(-1)  # n_query * n_samples
++            element_pred = multinomial(y_query_pred, n_samples, replacement=True).reshape(-1)  # n_query * n_samples
+             idx_parent = torch.repeat_interleave(torch.arange(n_query), n_samples, dim=0).to(compose_pos.device)
+             element_prob = y_query_pred[idx_parent, element_pred]
+         # # 5: determine bonds
+@@ -223,7 +224,7 @@ class MaskFillModelVN(Module):
+         else:
+             edge_pred = F.softmax(edge_pred, dim=-1)  # (num_query, num_context, 4)
+             edge_pred_flat = edge_pred.reshape([n_query * n_context, -1])  # (num_query * num_context, 4)
+-            all_edge_type = edge_pred_flat.multinomial(n_samples, replacement=True)  # (num_query * num_context, n_samples)
++            all_edge_type = multinomial(edge_pred_flat, n_samples, replacement=True)  # (num_query * num_context, n_samples)
+             all_edge_type = all_edge_type.reshape([n_query, n_context, n_samples])  # (num_query, num_context, n_samples)
+             all_edge_type = all_edge_type.transpose(1, 2)  # (num_query, n_samples, num_context)
+             all_edge_type = all_edge_type.reshape([n_query * n_samples, n_context]) # (num_generated * n_samples, num_ligand_context)
+@@ -274,7 +275,7 @@ class MaskFillModelVN(Module):
+             has_atom_prob =  (1 - 1 / (1 + torch.exp(y_query_pred).sum(-1)))
+             has_atom_prob = torch.repeat_interleave(has_atom_prob, n_samples, dim=0)  # n_query * n_samples
+             y_query_pred = F.softmax(y_query_pred, dim=-1)
+-            element_pred = y_query_pred.multinomial(n_samples, replacement=True).reshape(-1)  # n_query, n_samples
++            element_pred = multinomial(y_query_pred, n_samples, replacement=True).reshape(-1)  # n_query, n_samples
+             idx_parent = torch.repeat_interleave(torch.arange(n_query), n_samples, dim=0).to(compose_pos.device)
+             element_prob = y_query_pred[idx_parent, element_pred]
+             # drop duplicates
+@@ -450,12 +451,13 @@ class MaskFillModelVN(Module):
+         return y_real_pred, edge_pred
+         
+     def get_tri_edges(self, edge_index_query, pos_query, idx_ligand, ligand_bond_index, ligand_bond_type):
++        device = pos_query.device  # device-agnostic (was hard-coded .to('cuda'))
+         row, col = edge_index_query
+         acc_num_edges = 0
+         index_real_cps_edge_i_list, index_real_cps_edge_j_list = [], []  # index of real-ctx edge (for attention)
+         for node in torch.arange(pos_query.size(0)):
+             num_edges = (row == node).sum()
+-            index_edge_i = torch.arange(num_edges, dtype=torch.long, ).to('cuda') + acc_num_edges
++            index_edge_i = torch.arange(num_edges, dtype=torch.long, device=device) + acc_num_edges
+             index_edge_i, index_edge_j = torch.meshgrid(index_edge_i, index_edge_i, indexing=None)
+             index_edge_i, index_edge_j = index_edge_i.flatten(), index_edge_j.flatten()
+             index_real_cps_edge_i_list.append(index_edge_i)
+@@ -467,10 +469,10 @@ class MaskFillModelVN(Module):
+         node_a_cps_tri_edge = col[index_real_cps_edge_i]  # the node of tirangle edge for the edge attention (in the compose)
+         node_b_cps_tri_edge = col[index_real_cps_edge_j]
+         n_context = len(idx_ligand)
+-        adj_mat = (torch.zeros([n_context, n_context], dtype=torch.long) - torch.eye(n_context, dtype=torch.long)).to('cuda')
++        adj_mat = (torch.zeros([n_context, n_context], dtype=torch.long, device=device) - torch.eye(n_context, dtype=torch.long, device=device))
+         adj_mat[ligand_bond_index[0], ligand_bond_index[1]] = ligand_bond_type
+         tri_edge_type = adj_mat[node_a_cps_tri_edge, node_b_cps_tri_edge]
+-        tri_edge_feat = (tri_edge_type.view([-1, 1]) == torch.tensor([[-1, 0, 1, 2, 3]]).to('cuda')).long()
++        tri_edge_feat = (tri_edge_type.view([-1, 1]) == torch.tensor([[-1, 0, 1, 2, 3]], device=device)).long()
+ 
+         index_real_cps_edge_for_atten = torch.stack([
+             index_real_cps_edge_i, index_real_cps_edge_j  # plus len(real_compose_edge_index_0) for dataloader batch
+diff --git a/models/position.py b/models/position.py
+index a2bb700..bd076fc 100644
+--- a/models/position.py
++++ b/models/position.py
+@@ -1,7 +1,8 @@
+-import torch
++import torch
+ from torch.nn import Module, Sequential
+ from torch.nn import functional as F
+ from .invariant import GVPerceptronVN, GVLinear
++from utils.npu_compat import multinomial  # NPU: torch.multinomial aicpu kernel is broken
+ import math
+ 
+ GAUSSIAN_COEF = 1.0 / math.sqrt(2 * math.pi)
+@@ -60,7 +61,7 @@ class PositionPredictor(Module):
+         return
+             (N_batch, num, 3)
+         """
+-        index_cats = torch.multinomial(pi, num, replacement=True)  # (N_batch, num)
++        index_cats = multinomial(pi, num, replacement=True)  # (N_batch, num)
+         # index_cats = index_cats.unsqueeze(-1)
+         index_batch = torch.arange(len(mu)).unsqueeze(-1).expand(-1, num)  # (N_batch, num)
+         mu_sample = mu[index_batch, index_cats]  # (N_batch, num, 3)
+diff --git a/sample.py b/sample.py
+index 2085bfd..235238a 100644
+--- a/sample.py
++++ b/sample.py
+@@ -1,4 +1,4 @@
+-from copy import deepcopy
++from copy import deepcopy
+ import os
+ # import sys
+ # sys.path.append('.')
+@@ -25,6 +25,29 @@ STATUS_FINISHED = 'finished'
+ STATUS_FAILED = 'failed'
+ 
+ 
++def resolve_device(name):
++    """Map a user-facing device string to a torch.device.
++
++    Supported: 'cpu', 'cuda'/'cuda:N', 'npu'/'npu:N', 'auto'.
++    Importing torch_npu registers the Ascend backend, after which 'npu' is a
++    normal torch device (same as 'cuda' on a GPU box).
++    """
++    name = (name or 'cpu').strip().lower()
++    if name == 'auto':
++        try:
++            import torch_npu  # noqa: F401
++            if torch.npu.is_available():
++                return torch.device('npu:0')
++        except Exception:
++            pass
++        if torch.cuda.is_available():
++            return torch.device('cuda:0')
++        return torch.device('cpu')
++    if name.startswith('npu'):
++        import torch_npu  # noqa: F401  (registers the 'npu' backend)
++    return torch.device(name)
++
++
+ def logp_to_rank_prob(logp, weight=1.0):
+ 
+     logp_sum = np.array([np.sum(l) for l in logp])
+@@ -156,9 +179,13 @@ if __name__ == '__main__':
+     parser = argparse.ArgumentParser()
+     parser.add_argument('--config', type=str, default='./configs/sample.yml')
+     parser.add_argument('--outdir', type=str, default='./outputs')
+-    parser.add_argument('--device', type=str, default='cuda')
++    parser.add_argument('--device', type=str, default='cpu',
++                        help="cpu | npu[:N] | cuda[:N] | auto")
++    parser.add_argument('--seed', type=int, default=None,
++                        help='override sample.seed from the config')
+     parser.add_argument('-i', '--data_id', type=str, default='0')
+     args = parser.parse_args()
++    device = resolve_device(args.device)
+ 
+     # check existing in output dir
+     os.makedirs(args.outdir, exist_ok=True)
+@@ -178,6 +205,8 @@ if __name__ == '__main__':
+     # # Load configs
+     config = load_config(args.config)
+     config_name = os.path.basename(args.config)[:os.path.basename(args.config).rfind('.')]
++    if args.seed is not None:
++        config.sample.seed = args.seed
+     seed_all(config.sample.seed)
+ 
+     # # Get pdb id or data_idx
+@@ -212,14 +241,14 @@ if __name__ == '__main__':
+ 
+     # # Model (Main)
+     logger.info('Loading main model...')
+-    ckpt = torch.load(config.model.checkpoint, map_location=args.device)
++    ckpt = torch.load(config.model.checkpoint, map_location='cpu', weights_only=False)
+     model = MaskFillModelVN(
+         ckpt['config'].model, 
+         num_classes = contrastive_sampler.num_elements,
+         protein_atom_feature_dim = protein_featurizer.feature_dim,
+         ligand_atom_feature_dim = ligand_featurizer.feature_dim,
+         num_bond_types = 3,
+-    ).to(args.device)
++    ).to(device)
+     model.load_state_dict(ckpt['model'])
+ 
+     pool = EasyDict({
+@@ -240,7 +269,7 @@ if __name__ == '__main__':
+             atom_composer
+         ]) 
+         data = transform_data(deepcopy(base_data), masking)
+-        init_data_list = get_init(data.to(args.device),   # sample the initial atoms
++        init_data_list = get_init(data.to(device),   # sample the initial atoms
+                 model = model,
+                 transform=atom_composer,
+                 threshold=config.sample.threshold
+@@ -284,7 +313,7 @@ if __name__ == '__main__':
+         for data in tqdm(pool.queue):
+             nexts = []
+             data_next_list = get_next(
+-                data.to(args.device), 
++                data.to(device), 
+                 model = model,
+                 transform = atom_composer,
+                 threshold = config.sample.threshold
+diff --git a/sample_for_pdb.py b/sample_for_pdb.py
+index a61224c..d4bae8c 100644
+--- a/sample_for_pdb.py
++++ b/sample_for_pdb.py
+@@ -1,4 +1,4 @@
+-import os
++import os
+ import argparse
+ import warnings
+ from easydict import EasyDict
+@@ -73,13 +73,20 @@ if __name__ == '__main__':
+     parser.add_argument('--bbox_size', type=float, default=23.0, 
+                         help='Pocket bounding box size')
+     parser.add_argument('--config', type=str, default='./configs/sample_for_pdb.yml')
+-    parser.add_argument('--device', type=str, default='cuda')
++    parser.add_argument('--device', type=str, default='cpu',
++                        help="cpu | npu[:N] | cuda[:N] | auto")
++    parser.add_argument('--seed', type=int, default=None,
++                        help='override sample.seed from the config')
+     parser.add_argument('--outdir', type=str, default='./outputs')
+     args = parser.parse_args()
+ 
++    device = resolve_device(args.device)
++
+     # Load configs
+     config = load_config(args.config)
+     config_name = os.path.basename(args.config)[:os.path.basename(args.config).rfind('.')]
++    if args.seed is not None:
++        config.sample.seed = args.seed
+     seed_all(config.sample.seed)
+ 
+     # Logging
+@@ -112,14 +119,14 @@ if __name__ == '__main__':
+ 
+     # # Model (Main)
+     logger.info('Loading main model...')
+-    ckpt = torch.load(config.model.checkpoint, map_location=args.device)
++    ckpt = torch.load(config.model.checkpoint, map_location='cpu', weights_only=False)
+     model = MaskFillModelVN(
+         ckpt['config'].model, 
+         num_classes = contrastive_sampler.num_elements,
+         protein_atom_feature_dim = protein_featurizer.feature_dim,
+         ligand_atom_feature_dim = ligand_featurizer.feature_dim,
+         num_bond_types = 3,
+-    ).to(args.device)
++    ).to(device)
+     model.load_state_dict(ckpt['model'])
+ 
+     # Sampling
+@@ -137,7 +144,7 @@ if __name__ == '__main__':
+     pbar = tqdm(total=config.sample.beam_size, desc='InitSample')
+     atom_composer = AtomComposer(protein_featurizer.feature_dim, ligand_featurizer.feature_dim, model.config.encoder.knn)
+     data = transform_data(data, atom_composer)
+-    init_data_list = get_init(data.to(args.device),   # sample the initial atoms
++    init_data_list = get_init(data.to(device),   # sample the initial atoms
+             model = model,
+             transform=atom_composer,
+             threshold=config.sample.threshold
+@@ -170,7 +177,7 @@ if __name__ == '__main__':
+             for data in tqdm(pool.queue):
+                 nexts = []
+                 data_next_list = get_next(
+-                    data.to(args.device), 
++                    data.to(device), 
+                     model = model,
+                     transform = atom_composer,
+                     threshold = config.sample.threshold
+diff --git a/utils/misc.py b/utils/misc.py
+index 8622326..414f253 100644
+--- a/utils/misc.py
++++ b/utils/misc.py
+@@ -1,4 +1,4 @@
+-import os
++import os
+ import time
+ import random
+ import logging
+@@ -92,10 +92,23 @@ def unique(x, dim=None):
+                 [1, 2, 4],
+                 [1, 2, 5]]),
+         tensor([0, 1, 3]))
++
++    Ascend NPU note: `torch.unique(..., dim=0)` lowers to aclnnUniqueDim, which
++    aborts with "aicpu execution is abnormal" (507018) on this CANN build.  This
++    helper is only ever called from the sampling *post-processing* path (CPU
++    bookkeeping on tiny index tensors), so the row-unique is done on CPU and the
++    result is moved back to the input device.
+     """
+-    unique, inverse = torch.unique(
+-        x, sorted=True, return_inverse=True, dim=dim)
++    if dim is None:
++        unique, inverse = torch.unique(x, sorted=True, return_inverse=True)
++    else:
++        out_device = x.device
++        unique, inverse = torch.unique(
++            x.detach().to('cpu'), sorted=True, return_inverse=True, dim=dim)
+     perm = torch.arange(inverse.size(0), dtype=inverse.dtype,
+                         device=inverse.device)
+     inverse, perm = inverse.flip([0]), perm.flip([0])
+-    return unique, inverse.new_empty(unique.size(dim)).scatter_(0, inverse, perm)
+\ No newline at end of file
++    out = inverse.new_empty(unique.size(dim)).scatter_(0, inverse, perm)
++    if dim is not None:
++        unique, out = unique.to(out_device), out.to(out_device)
++    return unique, out
+\ No newline at end of file
+diff --git a/utils/npu_compat.py b/utils/npu_compat.py
+new file mode 100644
+index 0000000..c56ee79
+--- /dev/null
++++ b/utils/npu_compat.py
+@@ -0,0 +1,57 @@
++"""Small device-compat helpers for ops that are broken/CPU-only on this Ascend
++stack (CANN 9.1.0 / torch_npu 2.10.0.post4 / torch 2.10).
++
++Observed on Ascend 910 (Ascend910_9382):
++
++* ``Tensor.multinomial`` / ``torch.multinomial`` -> aicpu kernel
++  ``MultinomialWithReplacement`` aborts with "aicpu exception" (507018).
++* ``torch.unique(..., dim=0)`` -> ``aclnnUniqueDim`` aborts
++  (handled in ``utils.misc.unique``).
++* ``torch_scatter`` 2.1.2 has CPU-only kernels (handled in
++  ``utils.scatter_shim``).
++* ``torch_geometric.nn.knn/knn_graph/radius`` need pyg-lib (handled in
++  ``utils.pyg_shim``).
++
++The multi-nomial fallback mirrors the CPU implementation exactly by running the
++same op on a CPU tensor and moving the sampled *indices* back to the device.
++These tensors are tiny (a few thousand rows, <10 categories), so the extra copy
++is negligible compared to the model forward; the sampling loop already brings
++the chosen predictions back to CPU for the RDKit post-processing.
++"""
++
++import os
++
++import torch
++
++__all__ = ["multinomial"]
++
++
++def _describe(t):
++    try:
++        finite = torch.isfinite(t)
++        return {
++            "dtype": str(t.dtype),
++            "shape": tuple(t.shape),
++            "min": float(t.min()) if t.numel() else None,
++            "max": float(t.max()) if t.numel() else None,
++            "n_nan": int(torch.isnan(t).sum()) if t.numel() else 0,
++            "n_neg": int((t < 0).sum()) if t.numel() else 0,
++            "row_sums_min": float(t.sum(-1).min()) if t.numel() else None,
++        }
++    except Exception as exc:  # pragma: no cover
++        return {"describe_error": str(exc)}
++
++
++def multinomial(input, num_samples, replacement=False, generator=None):
++    """Device-safe ``torch.multinomial`` (CPU fallback for NPU inputs)."""
++    if input.device.type == "npu":
++        cpu = input.detach().to("cpu")
++        if os.environ.get("P2M_DEBUG") and cpu.numel():
++            finite_ok = bool(torch.isfinite(cpu).all())
++            nonneg_ok = bool((cpu >= 0).all())
++            if not (finite_ok and nonneg_ok):
++                print(f"[npu_compat.multinomial] INVALID prob tensor: "
++                      f"{_describe(cpu)}", flush=True)
++        idx = torch.multinomial(cpu, num_samples, replacement, generator=generator)
++        return idx.to(input.device)
++    return torch.multinomial(input, num_samples, replacement, generator=generator)
+diff --git a/utils/pyg_shim.py b/utils/pyg_shim.py
+new file mode 100644
+index 0000000..dc8dad1
+--- /dev/null
++++ b/utils/pyg_shim.py
+@@ -0,0 +1,177 @@
++"""Pure-PyTorch, device-agnostic replacements for the PyG k-NN / radius ops.
++
++Why this file exists
++--------------------
++PyG 2.8.1 (installed here) replaced the Python implementations of
++``torch_geometric.nn.knn`` / ``knn_graph`` / ``radius`` with thin wrappers
++around ``pyg-lib>=0.6.0`` (they now raise
++``ImportError: 'knn' requires 'pyg-lib>=0.6.0'``).  pyg-lib has no Ascend NPU
++build, so Pocket2Mol - which calls these in its sampling loop - cannot run on
++NPU through the stock import path.
++
++This module re-implements the **exact PyG 2.8 wrapper semantics** with plain
++``torch`` ops so that the identical code path runs on CPU (reference) and NPU.
++Orientation and self-loop handling were derived from the installed wrappers
++``torch_geometric/nn/pool/__init__.py`` (pyg-lib calls + flips), not guessed:
++
++``knn(x, y, k)``
++    For every point in ``y`` find the ``k`` nearest points in ``x``.
++    Returns ``edge_index`` of shape ``[2, len(y) * k]`` where
++    ``edge_index[0]`` indexes **y** (the queries) and ``edge_index[1]``
++    indexes **x** (the neighbours).  Edges are grouped by query and ordered by
++    ascending distance.  (PyG: ``torch.ops.pyg.knn`` output is [query, ref].)
++
++``knn_graph(x, k, flow=..., loop=False)``
++    ``torch.ops.pyg.knn`` is queried with ``k + 1`` (so the self-match can be
++    dropped) and self-loops are removed when ``loop=False``; finally the edge
++    index is flipped for ``flow='source_to_target'``.  In code:
++    ``raw = [centre, neighbour]``, ``source_to_target -> [neighbour, centre]``,
++    ``target_to_source -> [centre, neighbour]``.
++
++``radius(x, y, r, max_num_neighbors=32)``
++    For every point in ``y`` all points in ``x`` with ``dist <= r``; shape
++    ``[2, E]`` with row indexing ``y`` and column indexing ``x``
++    (PyG: ``radius_graph`` = flip of ``torch.ops.pyg.radius``).
++
++Notes / deviations
++------------------
++* Distances are computed with ``torch.cdist`` (fp32) instead of pyg-lib's
++  fused kernel.  Ties are resolved by ``torch.topk`` (deterministic, lowest
++  index first), so CPU and NPU produce identical indices (verified in
++  ``migration/logs/verify_shim_*.json``).
++* pyg-lib does not specify the truncation order when more than
++  ``max_num_neighbors`` points fall inside the radius; PyG's own docs even
++  warn that the CPU path is "biased towards certain quadrants".  We keep the
++  *nearest* ones, which is deterministic.  Pocket2Mol's sampling path never
++  calls ``radius`` (only its training transforms do).
++* ``num_workers`` / ``cosine`` are accepted and ignored.
++"""
++
++import torch
++
++__all__ = ["knn", "knn_graph", "radius"]
++
++
++def _pairwise_distance(query: torch.Tensor, ref: torch.Tensor) -> torch.Tensor:
++    """Euclidean distance matrix ``[N_query, N_ref]`` in the input dtype."""
++    return torch.cdist(query, ref, p=2)
++
++
++def _expand_batch(batch, n, device):
++    if batch is None:
++        return None
++    return batch.to(device=device, dtype=torch.long)
++
++
++def _empty(device):
++    return torch.empty((2, 0), dtype=torch.long, device=device)
++
++
++def _knn_pairs(x, y, k, batch_x=None, batch_y=None):
++    """k-NN edge index ``[2, N_y * k]``: row -> index in y, col -> index in x."""
++    n_query, n_ref = y.size(0), x.size(0)
++    k_eff = min(k, n_ref)
++    dist = _pairwise_distance(y, x)  # [Nq, Nx]
++
++    bx = _expand_batch(batch_x, n_ref, x.device)
++    by = _expand_batch(batch_y, n_query, y.device)
++    if bx is not None or by is not None:
++        if bx is None:
++            bx = torch.zeros(n_ref, dtype=torch.long, device=x.device)
++        if by is None:
++            by = torch.zeros(n_query, dtype=torch.long, device=y.device)
++        dist = dist.masked_fill(by.view(-1, 1) != bx.view(1, -1), float("inf"))
++
++    idx = torch.topk(dist, k_eff, dim=1, largest=False, sorted=True).indices
++    row = torch.arange(n_query, device=x.device).repeat_interleave(k_eff)  # in y
++    col = idx.reshape(-1)                                                  # in x
++    return torch.stack([row, col], dim=0)
++
++
++def knn(x, y, k, batch_x=None, batch_y=None, cosine=False, num_workers=1,
++        batch_size=None):
++    """See module docstring."""
++    if x.numel() == 0 or y.numel() == 0 or k <= 0:
++        return _empty(y.device)
++    return _knn_pairs(x, y, k, batch_x, batch_y)
++
++
++def _trim_to_k_per_center(edge_index, n_centers, k):
++    """Keep the first ``k`` neighbours of every centre (edges sorted by centre)."""
++    counts = torch.bincount(edge_index[0], minlength=n_centers)
++    if int(counts.max()) <= k:
++        return edge_index
++    starts = torch.cumsum(counts, 0) - counts
++    pos_in_group = torch.arange(edge_index.size(1), device=edge_index.device)
++    pos_in_group = pos_in_group - starts[edge_index[0]]
++    return edge_index[:, pos_in_group < k]
++
++
++def knn_graph(x, k, batch=None, loop=False, flow="source_to_target",
++              cosine=False, num_workers=1, batch_size=None):
++    """See module docstring."""
++    n = x.size(0)
++    if n == 0 or k <= 0:
++        return _empty(x.device)
++
++    k_query = min(k, n) if loop else min(k + 1, n)
++    assign = _knn_pairs(x, x, k_query, batch, batch)  # [centre, neighbour]
++
++    if not loop:
++        assign = assign[:, assign[0] != assign[1]]  # drop self-loops
++        assign = _trim_to_k_per_center(assign, n, min(k, n - 1))
++
++    if flow == "source_to_target":
++        return assign.flip(0)
++    if flow == "target_to_source":
++        return assign
++    raise ValueError(f"Unknown flow direction '{flow}'")
++
++
++def radius(x, y, r, batch_x=None, batch_y=None, max_num_neighbors=32,
++           num_workers=1, batch_size=None):
++    """See module docstring."""
++    if x.numel() == 0 or y.numel() == 0:
++        return _empty(y.device)
++
++    n_query, n_ref = y.size(0), x.size(0)
++    dist = _pairwise_distance(y, x)  # [Nq, Nx]
++
++    bx = _expand_batch(batch_x, n_ref, x.device)
++    by = _expand_batch(batch_y, n_query, y.device)
++    if bx is not None or by is not None:
++        if bx is None:
++            bx = torch.zeros(n_ref, dtype=torch.long, device=x.device)
++        if by is None:
++            by = torch.zeros(n_query, dtype=torch.long, device=y.device)
++        dist = dist.masked_fill(by.view(-1, 1) != bx.view(1, -1), float("inf"))
++
++    keep = dist <= r
++    if int(keep.sum()) == 0:
++        return _empty(y.device)
++
++    k_cap = n_ref if max_num_neighbors is None else min(int(max_num_neighbors), n_ref)
++    order = torch.topk(dist, k_cap, dim=1, largest=False, sorted=True)
++    valid = keep.gather(1, order.indices).reshape(-1)
++
++    row = torch.arange(n_query, device=y.device).repeat_interleave(k_cap)[valid]
++    col = order.indices.reshape(-1)[valid]
++    return torch.stack([row, col], dim=0)
++
++
++def backend_info():
++    """Small helper so run logs record which implementation was used."""
++    return {
++        "impl": "utils.pyg_shim (torch.cdist + topk, PyG-2.8 wrapper semantics)",
++        "pyg_lib_available": bool(_pyg_lib_available()),
++        "torch": torch.__version__,
++    }
++
++
++def _pyg_lib_available():
++    try:
++        import torch_geometric.typing as t
++
++        return bool(getattr(t, "WITH_PYG_LIB", False))
++    except Exception:
++        return False
+diff --git a/utils/scatter_shim.py b/utils/scatter_shim.py
+new file mode 100644
+index 0000000..f4e1766
+--- /dev/null
++++ b/utils/scatter_shim.py
+@@ -0,0 +1,137 @@
++"""Pure-PyTorch, device-agnostic replacements for the ``torch_scatter`` ops
++used by Pocket2Mol.
++
++Why this file exists
++--------------------
++``torch_scatter`` 2.1.2 installed on this host is a **CPU-only** build for
++torch 2.10: calling e.g. ``scatter_softmax`` on an Ascend NPU tensor dies with
++
++    RuntimeError: src.device().is_cpu() INTERNAL ASSERT FAILED at
++    "csrc/cpu/scatter_cpu.cpp":11 ... src must be CPU tensor
++
++(torch_scatter's compiled kernels are registered for CPU/CUDA only).  There is
++no ``torch_scatter`` build for Ascend NPU.  All operations used by Pocket2Mol
++have exact native-torch equivalents, so we re-implement them so the same code
++path runs on CPU (reference) and NPU.
++
++Ops and equivalence
++-------------------
++``scatter_add`` / ``scatter_sum``   -> ``out.scatter_add_(dim, index, src)``
++``scatter_mean``                    -> sum / count
++``scatter_max``                     -> ``out.scatter_reduce_(..., 'amax')``
++``scatter_softmax``                 -> softmax within each group. Implemented
++    with a *global* max shift + group-wise normalisation, which is
++    mathematically identical to the per-group max shift (softmax is invariant
++    to a constant shift) and avoids ``scatter_max`` on device.
++
++Only ``dim=0`` is implemented, which is all Pocket2Mol uses.
++"""
++
++import torch
++
++__all__ = [
++    "scatter_add",
++    "scatter_sum",
++    "scatter_mean",
++    "scatter_max",
++    "scatter_softmax",
++]
++
++
++def _infer_dim_size(index, dim_size, src):
++    if dim_size is not None:
++        return int(dim_size)
++    return int(index.max()) + 1 if index.numel() > 0 else 0
++
++
++def _expand_index(index, src):
++    if src.dim() == 1:
++        return index
++    return index.reshape(-1, *([1] * (src.dim() - 1))).expand_as(src)
++
++
++def _zeros_like_out(src, dim_size):
++    return torch.zeros((dim_size,) + tuple(src.shape[1:]), dtype=src.dtype,
++                       device=src.device)
++
++
++def scatter_add(src, index, dim=0, dim_size=None, out=None):
++    """Group-wise sum of ``src`` rows sharing the same ``index`` value."""
++    if dim != 0:
++        raise NotImplementedError("scatter_shim only supports dim=0")
++    index = index.to(dtype=torch.long, device=src.device)
++    if dim_size is None:
++        dim_size = _infer_dim_size(index, None, src)
++    if out is None:
++        out = _zeros_like_out(src, dim_size)
++    out.scatter_add_(0, _expand_index(index, src), src)
++    return out
++
++
++# ``scatter_sum`` is torch_scatter's canonical name for the same reduction.
++scatter_sum = scatter_add
++
++
++def scatter_mean(src, index, dim=0, dim_size=None, out=None):
++    """Group-wise mean of ``src`` rows sharing the same ``index`` value."""
++    if dim != 0:
++        raise NotImplementedError("scatter_shim only supports dim=0")
++    index = index.to(dtype=torch.long, device=src.device)
++    dim_size = _infer_dim_size(index, dim_size, src)
++    total = scatter_sum(src, index, dim=0, dim_size=dim_size)
++    counts = torch.zeros(dim_size, dtype=src.dtype, device=src.device)
++    counts.scatter_add_(0, index, torch.ones_like(index, dtype=src.dtype))
++    counts = counts.clamp_min(1)
++    if src.dim() > 1:
++        counts = counts.reshape(-1, *([1] * (src.dim() - 1)))
++    return total / counts
++
++
++def scatter_max(src, index, dim=0, dim_size=None, out=None):
++    """Group-wise max; returns ``(values, argmax_index)`` like torch_scatter."""
++    if dim != 0:
++        raise NotImplementedError("scatter_shim only supports dim=0")
++    index = index.to(dtype=torch.long, device=src.device)
++    dim_size = _infer_dim_size(index, dim_size, src)
++    init = float("-inf")
++    values = torch.full((dim_size,) + tuple(src.shape[1:]), init,
++                        dtype=src.dtype, device=src.device)
++    expand = _expand_index(index, src)
++    values.scatter_reduce_(0, expand, src, reduce="amax", include_self=True)
++
++    # argmax: first position in each group that attains the max value.
++    matched = src == values.index_select(0, index)
++    arange = torch.arange(src.size(0), device=src.device)
++    arange = _expand_index(arange, src) if src.dim() > 1 else arange
++    big = torch.full_like(arange, src.size(0) + 1)
++    arg = torch.where(matched, arange, big)
++    argmin = torch.full((dim_size,) + tuple(src.shape[1:]), src.size(0) + 1,
++                        dtype=torch.long, device=src.device)
++    argmin.scatter_reduce_(0, expand, arg, reduce="amin", include_self=True)
++    argmin = argmin.clamp_max(src.size(0))
++    return values, argmin
++
++
++def scatter_softmax(src, index, dim=0, dim_size=None):
++    """Softmax computed independently inside each group of ``index``."""
++    if dim != 0:
++        raise NotImplementedError("scatter_shim only supports dim=0")
++    index = index.to(dtype=torch.long, device=src.device)
++    dim_size = _infer_dim_size(index, dim_size, src)
++
++    # True per-group max.  A *global* max shift would be mathematically
++    # equivalent but is numerically unsafe: when one group is far above the
++    # others every exp() in the low group underflows to 0 and 0/0 -> NaN
++    # (observed in Pocket2Mol's AttentionEdges).
++    expand = _expand_index(index, src)
++    group_max = torch.full((dim_size,) + tuple(src.shape[1:]), float("-inf"),
++                           dtype=src.dtype, device=src.device)
++    group_max.scatter_reduce_(0, expand, src, reduce="amax", include_self=True)
++
++    exp = torch.exp(src - group_max.index_select(0, index))
++    denom = scatter_sum(exp, index, dim=0, dim_size=dim_size)
++    return exp / denom.index_select(0, index)
++
++
++def backend_info():
++    return {"impl": "utils.scatter_shim (native torch scatter ops)"}
+diff --git a/utils/transforms.py b/utils/transforms.py
+index d9a3915..e51ca20 100644
+--- a/utils/transforms.py
++++ b/utils/transforms.py
+@@ -1,4 +1,4 @@
+-import copy
++import copy
+ # from multiprocessing import context
+ import os
+ import sys
+@@ -11,12 +11,19 @@ from itertools import compress
+ import torch
+ import torch.nn.functional as F
+ import numpy as np
+-from torch_geometric.nn.pool import knn_graph
+ from torch_geometric.transforms import Compose
+-from torch_geometric.utils.subgraph import subgraph
+-from torch_geometric.nn import knn, radius
++from torch_geometric.utils import subgraph  # PyG>=2.6: function lives on torch_geometric.utils
++# PyG 2.8 delegates knn/knn_graph/radius to pyg-lib (no Ascend NPU build).
++# Use the plain-torch shim so the identical code path runs on CPU and NPU.
++try:
++    from .pyg_shim import knn, knn_graph, radius
++except ImportError:  # `utils.transforms` imported as a top-level module
++    from utils.pyg_shim import knn, knn_graph, radius
+ from torch_geometric.utils.num_nodes import maybe_num_nodes
+-from torch_scatter import scatter_add
++try:
++    from .scatter_shim import scatter_add
++except ImportError:  # imported as a top-level module
++    from utils.scatter_shim import scatter_add
+ # import multiprocessing as multi
+ # from torch_geometric.data import DataLoader
+ try:
+@@ -644,14 +651,15 @@ class AtomComposer(object):
+         len_protein = len(protein_pos)
+ 
+         # compose ligand context and protein. save idx of them in compose
++        device = ligand_context_pos.device if len_ligand_ctx > 0 else protein_pos.device
+         data.compose_pos = torch.cat([ligand_context_pos, protein_pos], dim=0)
+         len_compose = len_ligand_ctx + len_protein
+         ligand_context_feature_full_expand = torch.cat([
+-            ligand_context_feature_full, torch.zeros([len_ligand_ctx, self.protein_dim - self.ligand_dim], dtype=torch.long)
++            ligand_context_feature_full, torch.zeros([len_ligand_ctx, self.protein_dim - self.ligand_dim], dtype=torch.long, device=ligand_context_feature_full.device)
+         ], dim=1)
+         data.compose_feature = torch.cat([ligand_context_feature_full_expand, protein_atom_feature], dim=0)
+-        data.idx_ligand_ctx_in_compose = torch.arange(len_ligand_ctx, dtype=torch.long)  # can be delete
+-        data.idx_protein_in_compose = torch.arange(len_protein, dtype=torch.long) + len_ligand_ctx  # can be delete
++        data.idx_ligand_ctx_in_compose = torch.arange(len_ligand_ctx, dtype=torch.long, device=device)  # can be delete
++        data.idx_protein_in_compose = torch.arange(len_protein, dtype=torch.long, device=device) + len_ligand_ctx  # can be delete
+ 
+         # build knn graph and bond type
+         data = self.get_knn_graph(data, self.knn, len_ligand_ctx, len_compose, num_workers=16)
+@@ -659,19 +667,26 @@ class AtomComposer(object):
+ 
+     @staticmethod
+     def get_knn_graph(data:ProteinLigandData, knn, len_ligand_ctx, len_compose, num_workers=1, ):
++        device = data.compose_pos.device
+         data.compose_knn_edge_index = knn_graph(data.compose_pos, knn, flow='target_to_source', num_workers=num_workers)
+ 
+         id_compose_edge = data.compose_knn_edge_index[0, :len_ligand_ctx*knn] * len_compose + data.compose_knn_edge_index[1, :len_ligand_ctx*knn]
+         id_ligand_ctx_edge = data.ligand_context_bond_index[0] * len_compose + data.ligand_context_bond_index[1]
+         idx_edge = [torch.nonzero(id_compose_edge == id_) for id_ in id_ligand_ctx_edge]
+-        idx_edge = torch.tensor([a.squeeze() if len(a) > 0 else torch.tensor(-1) for a in idx_edge], dtype=torch.long)
+-        data.compose_knn_edge_type = torch.zeros(len(data.compose_knn_edge_index[0]), dtype=torch.long)  # for encoder edge embedding
++        if len(idx_edge) == 0:  # no ligand-context bonds yet (initial atom of a molecule)
++            idx_edge = torch.empty(0, dtype=torch.long, device=device)
++        else:
++            idx_edge = torch.stack([
++                a.squeeze() if len(a) > 0 else torch.tensor(-1, dtype=torch.long, device=device)
++                for a in idx_edge
++            ]).to(device=device, dtype=torch.long)
++        data.compose_knn_edge_type = torch.zeros(len(data.compose_knn_edge_index[0]), dtype=torch.long, device=device)  # for encoder edge embedding
+         data.compose_knn_edge_type[idx_edge[idx_edge>=0]] = data.ligand_context_bond_type[idx_edge>=0]
+         data.compose_knn_edge_feature = torch.cat([
+-            torch.ones([len(data.compose_knn_edge_index[0]), 1], dtype=torch.long),
+-            torch.zeros([len(data.compose_knn_edge_index[0]), 3], dtype=torch.long),
++            torch.ones([len(data.compose_knn_edge_index[0]), 1], dtype=torch.long, device=device),
++            torch.zeros([len(data.compose_knn_edge_index[0]), 3], dtype=torch.long, device=device),
+         ], dim=-1) 
+-        data.compose_knn_edge_feature[idx_edge[idx_edge>=0]] = F.one_hot(data.ligand_context_bond_type[idx_edge>=0], num_classes=4)    # 0 (1,2,3)-onehot
++        data.compose_knn_edge_feature[idx_edge[idx_edge>=0]] = F.one_hot(data.ligand_context_bond_type[idx_edge>=0], num_classes=4).to(device)    # 0 (1,2,3)-onehot
+         return data
+ 
+ 

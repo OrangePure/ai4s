@@ -1,0 +1,574 @@
+{
+  "meta": {
+    "timestamp": "2026-11-04T03:58:21+08:00",
+    "agent": "prosst-migrator",
+    "model": "AI4Protein/ProSST-2048",
+    "script": "npu_optimize.py",
+    "device_visible": "8",
+    "device_name": "Ascend910_9382",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0.post4",
+    "transformers": "4.38.2",
+    "torch_threads": 1,
+    "warmup": 3,
+    "reps": 10,
+    "note": "same frozen inputs as CPU baseline (inputs.npz); shared host, loadavg recorded",
+    "host_loadavg": [
+      "125.95",
+      "179.21",
+      "196.77"
+    ]
+  },
+  "cpu_baseline_ref": {
+    "source": "baseline.json",
+    "e2e_p50_ms": 5072.248,
+    "e2e_p90_ms": 5779.159,
+    "forward_p50_ms": 1113.929,
+    "forward_p90_ms": 1241.311,
+    "thread_sweep_forward_p50_ms": {
+      "1": 1208.109,
+      "4": 13231.829,
+      "16": 13378.395,
+      "64": 15797.072
+    },
+    "masked_top1_recovery": 0.3636
+  },
+  "optimization_sets": [
+    {
+      "id": "npu_fp32",
+      "kind": "forward",
+      "dtype": "float32",
+      "batch": 1,
+      "compile_backend": null,
+      "status": "ok",
+      "notes": "",
+      "latency": {
+        "n": 10,
+        "p50_ms": 21.285,
+        "p90_ms": 30.713,
+        "min_ms": 20.806,
+        "max_ms": 31.306,
+        "mean_ms": 24.62,
+        "all_ms": [
+          30.713,
+          30.426,
+          27.373,
+          21.267,
+          20.806,
+          21.059,
+          21.069,
+          20.874,
+          21.303,
+          31.306
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32": {
+        "max_abs_diff": 0.044343,
+        "mean_abs_diff": 0.00578773,
+        "max_rel_diff": 0.488165,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999928,
+        "zeroshot_delta_max_abs_diff": 0.033364
+      },
+      "speedup_vs_cpu_forward_p50": 52.334
+    },
+    {
+      "id": "npu_bf16",
+      "kind": "forward",
+      "dtype": "bfloat16",
+      "batch": 1,
+      "compile_backend": null,
+      "status": "ok",
+      "notes": "",
+      "latency": {
+        "n": 10,
+        "p50_ms": 21.248,
+        "p90_ms": 21.564,
+        "min_ms": 20.849,
+        "max_ms": 21.571,
+        "mean_ms": 21.263,
+        "all_ms": [
+          21.561,
+          21.571,
+          21.564,
+          21.291,
+          21.241,
+          21.208,
+          21.108,
+          21.256,
+          20.978,
+          20.849
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32": {
+        "max_abs_diff": 0.150772,
+        "mean_abs_diff": 0.01924453,
+        "max_rel_diff": 3.163927,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999763,
+        "zeroshot_delta_max_abs_diff": 0.137755
+      },
+      "speedup_vs_cpu_forward_p50": 52.425
+    },
+    {
+      "id": "npu_fp16",
+      "kind": "forward",
+      "dtype": "float16",
+      "batch": 1,
+      "compile_backend": null,
+      "status": "ok",
+      "notes": "",
+      "latency": {
+        "n": 10,
+        "p50_ms": 21.11,
+        "p90_ms": 21.398,
+        "min_ms": 20.533,
+        "max_ms": 21.43,
+        "mean_ms": 21.084,
+        "all_ms": [
+          20.897,
+          20.533,
+          21.43,
+          20.965,
+          21.047,
+          20.982,
+          21.174,
+          21.184,
+          21.232,
+          21.398
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32": {
+        "max_abs_diff": 0.08049,
+        "mean_abs_diff": 0.01159061,
+        "max_rel_diff": 1.168497,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999919,
+        "zeroshot_delta_max_abs_diff": 0.045456
+      },
+      "speedup_vs_cpu_forward_p50": 52.768
+    },
+    {
+      "id": "npu_bf16_bs4",
+      "kind": "forward",
+      "dtype": "bfloat16",
+      "batch": 4,
+      "compile_backend": null,
+      "status": "ok",
+      "notes": "same PDB replicated x4",
+      "latency": {
+        "n": 10,
+        "p50_ms": 27.763,
+        "p90_ms": 30.109,
+        "min_ms": 20.165,
+        "max_ms": 30.2,
+        "mean_ms": 25.871,
+        "all_ms": [
+          20.165,
+          20.202,
+          20.204,
+          22.208,
+          25.67,
+          30.097,
+          30.2,
+          29.856,
+          30.109,
+          30.0
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32_row0": {
+        "max_abs_diff": 0.166807,
+        "mean_abs_diff": 0.01936943,
+        "max_rel_diff": 3.758691,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999922,
+        "zeroshot_delta_max_abs_diff": 0.106505
+      },
+      "per_sample_p50_ms": 6.941,
+      "throughput_samples_per_s": 144.08,
+      "speedup_vs_cpu_forward_p50": 160.485
+    },
+    {
+      "id": "npu_bf16_bs8",
+      "kind": "forward",
+      "dtype": "bfloat16",
+      "batch": 8,
+      "compile_backend": null,
+      "status": "ok",
+      "notes": "same PDB replicated x8",
+      "latency": {
+        "n": 10,
+        "p50_ms": 26.074,
+        "p90_ms": 30.034,
+        "min_ms": 20.606,
+        "max_ms": 30.176,
+        "mean_ms": 25.498,
+        "all_ms": [
+          29.792,
+          29.974,
+          30.034,
+          29.931,
+          30.176,
+          22.356,
+          20.606,
+          20.809,
+          20.674,
+          20.625
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32_row0": {
+        "max_abs_diff": 0.174458,
+        "mean_abs_diff": 0.02010891,
+        "max_rel_diff": 3.189236,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999862,
+        "zeroshot_delta_max_abs_diff": 0.169005
+      },
+      "per_sample_p50_ms": 3.259,
+      "throughput_samples_per_s": 306.82,
+      "speedup_vs_cpu_forward_p50": 341.801
+    },
+    {
+      "id": "npu_bf16_graph",
+      "kind": "forward",
+      "dtype": "bfloat16",
+      "batch": 1,
+      "compile_backend": "npugraph_ex",
+      "status": "ok",
+      "notes": "",
+      "latency": {
+        "n": 10,
+        "p50_ms": 10.896,
+        "p90_ms": 10.921,
+        "min_ms": 10.877,
+        "max_ms": 11.05,
+        "mean_ms": 10.911,
+        "all_ms": [
+          11.05,
+          10.901,
+          10.921,
+          10.89,
+          10.896,
+          10.885,
+          10.877,
+          10.88,
+          10.896,
+          10.915
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32": {
+        "max_abs_diff": 0.150772,
+        "mean_abs_diff": 0.01971703,
+        "max_rel_diff": 2.410982,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999796,
+        "zeroshot_delta_max_abs_diff": 0.137755
+      },
+      "speedup_vs_cpu_forward_p50": 102.233
+    },
+    {
+      "id": "npu_fp16_graph",
+      "kind": "forward",
+      "dtype": "float16",
+      "batch": 1,
+      "compile_backend": "npugraph_ex",
+      "status": "ok",
+      "notes": "",
+      "latency": {
+        "n": 10,
+        "p50_ms": 12.442,
+        "p90_ms": 12.459,
+        "min_ms": 12.416,
+        "max_ms": 12.753,
+        "mean_ms": 12.469,
+        "all_ms": [
+          12.753,
+          12.459,
+          12.442,
+          12.424,
+          12.416,
+          12.451,
+          12.418,
+          12.443,
+          12.452,
+          12.436
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32": {
+        "max_abs_diff": 0.094899,
+        "mean_abs_diff": 0.01265208,
+        "max_rel_diff": 1.582504,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999886,
+        "zeroshot_delta_max_abs_diff": 0.071349
+      },
+      "speedup_vs_cpu_forward_p50": 89.53
+    },
+    {
+      "id": "npu_bf16_bs4_graph",
+      "kind": "forward",
+      "dtype": "bfloat16",
+      "batch": 4,
+      "compile_backend": "npugraph_ex",
+      "status": "ok",
+      "notes": "",
+      "latency": {
+        "n": 10,
+        "p50_ms": 11.867,
+        "p90_ms": 11.896,
+        "min_ms": 11.856,
+        "max_ms": 11.902,
+        "mean_ms": 11.871,
+        "all_ms": [
+          11.902,
+          11.872,
+          11.896,
+          11.868,
+          11.857,
+          11.867,
+          11.856,
+          11.863,
+          11.856,
+          11.869
+        ]
+      },
+      "peak_hbm_mb": 476.4,
+      "precision_vs_cpu_fp32_row0": {
+        "max_abs_diff": 0.166807,
+        "mean_abs_diff": 0.01936943,
+        "max_rel_diff": 3.758691,
+        "argmax_agreement_all_positions": 1.0,
+        "argmax_agree_count": 77,
+        "masked_top1_recovery": 0.3636,
+        "masked_top1_recovery_cpu": 0.3636,
+        "zeroshot_delta_spearman": 0.999922,
+        "zeroshot_delta_max_abs_diff": 0.106505
+      },
+      "per_sample_p50_ms": 2.967,
+      "throughput_samples_per_s": 337.07,
+      "speedup_vs_cpu_forward_p50": 375.44
+    },
+    {
+      "id": "e2e_npu_bf16",
+      "kind": "e2e",
+      "dtype": "bfloat16",
+      "batch": 1,
+      "status": "ok",
+      "config": "PdbQuantizer on CPU + tokenize + ProSST forward on NPU bf16",
+      "latency": {
+        "n": 5,
+        "p50_ms": 3636.249,
+        "p90_ms": 4243.87,
+        "min_ms": 3607.887,
+        "max_ms": 4243.87,
+        "mean_ms": 3768.305,
+        "all_ms": [
+          3607.887,
+          4243.87,
+          3723.473,
+          3636.249,
+          3630.048
+        ]
+      },
+      "speedup_vs_cpu_e2e_p50": 1.395,
+      "notes": "structure quantization remains CPU (numpy subgraph build + sklearn KMeans)",
+      "attribution": {
+        "quantizer_share_pct": 99.4,
+        "forward_share_pct": 0.6,
+        "note": "after moving forward to NPU the structure quantizer dominates e2e"
+      }
+    },
+    {
+      "id": "e2e_npu_bf16_qnpu",
+      "kind": "e2e",
+      "dtype": "bfloat16",
+      "batch": 1,
+      "status": "ok",
+      "config": "GVP structure-quantizer encoder on NPU + ProSST forward on NPU bf16",
+      "latency": {
+        "n": 5,
+        "p50_ms": 3328.136,
+        "p90_ms": 3817.155,
+        "min_ms": 3111.924,
+        "max_ms": 3817.155,
+        "mean_ms": 3369.295,
+        "all_ms": [
+          3328.136,
+          3359.353,
+          3817.155,
+          3229.906,
+          3111.924
+        ]
+      },
+      "speedup_vs_cpu_e2e_p50": 1.524,
+      "attribution": {
+        "quantizer_share_pct": 99.4,
+        "forward_share_pct": 0.6,
+        "note": "after moving forward to NPU the structure quantizer dominates e2e"
+      }
+    }
+  ],
+  "wall_s": 64.7,
+  "environment_noise_and_protocol": {
+    "why": "共享机（640 逻辑核 / cgroup cpu.max 500 核），baseline 期间 loadavg 325-377；torch 默认 num_threads=640 在核数过订下让同一 forward 慢 11-13 倍",
+    "host": {
+      "cpu_count": 640,
+      "cgroup_cpu_max": null,
+      "loadavg_at_baseline": [
+        "283.38",
+        "252.50",
+        "238.64"
+      ],
+      "loadavg_at_optimize": [
+        "125.95",
+        "179.21",
+        "196.77"
+      ]
+    },
+    "measurement_protocol": {
+      "cpu_side": "torch.set_num_threads(1)（唯一稳定口径，见 thread sweep），warmup>=2, reps=7, 报 p50/p90/min/max/all",
+      "npu_side": "torch.set_num_threads(1)，warmup=3, reps=10, 每次 rep 后 torch.npu.synchronize()",
+      "same_inputs": "CPU 与 NPU 使用同一冻结输入 runs/prosst/inputs.npz 与同一份 CPU fp32 参考 logits",
+      "reps_median": "所有对比取中位数，p50/p90 同时落盘"
+    },
+    "torch_thread_sweep_forward": {
+      "note": "同一 forward（L=77, bs=1, CPU fp32）；实测 1 线程显著最优",
+      "p50_ms_by_threads": {
+        "1": 1208.109,
+        "4": 13231.829,
+        "16": 13378.395,
+        "64": 15797.072
+      },
+      "raw": {
+        "1": {
+          "n": 3,
+          "p50_ms": 1208.109,
+          "p90_ms": 1299.78,
+          "min_ms": 1018.665,
+          "max_ms": 1299.78,
+          "all_ms": [
+            1208.109,
+            1299.78,
+            1018.665
+          ],
+          "mean_ms": 1175.518,
+          "stdev_ms": 117.056
+        },
+        "4": {
+          "n": 3,
+          "p50_ms": 13231.829,
+          "p90_ms": 13684.565,
+          "min_ms": 12896.418,
+          "max_ms": 13684.565,
+          "all_ms": [
+            12896.418,
+            13231.829,
+            13684.565
+          ],
+          "mean_ms": 13270.938,
+          "stdev_ms": 322.946
+        },
+        "16": {
+          "n": 3,
+          "p50_ms": 13378.395,
+          "p90_ms": 21118.621,
+          "min_ms": 12971.035,
+          "max_ms": 21118.621,
+          "all_ms": [
+            13378.395,
+            12971.035,
+            21118.621
+          ],
+          "mean_ms": 15822.684,
+          "stdev_ms": 3748.484
+        },
+        "64": {
+          "n": 3,
+          "p50_ms": 15797.072,
+          "p90_ms": 17507.507,
+          "min_ms": 13471.822,
+          "max_ms": 17507.507,
+          "all_ms": [
+            15797.072,
+            17507.507,
+            13471.822
+          ],
+          "mean_ms": 15592.134,
+          "stdev_ms": 1653.922
+        }
+      },
+      "finding": "1 thread 1208ms vs 4 threads 13232ms / 16 threads 13378ms / 64 threads 15797ms → 多线程在过订共享机上是反优化；CPU 基线因此固定 threads=1"
+    },
+    "cpu_e2e_cost_split_ms": {
+      "quantizer_warm": 3958.1,
+      "forward": 1113.929,
+      "tokenize": 0.224,
+      "e2e_total": 5072.248,
+      "note": "量化器占总 e2e 的 78.0%"
+    },
+    "quantizer_component_breakdown_cold_ms": {
+      "subgraph_build": 3261.7,
+      "gvp_embed_plus_kmeans": 1755.9,
+      "note": "single instrumented call at the configured thread count"
+    },
+    "device_events": [
+      "=========== trying ASCEND_RT_VISIBLE_DEVICES=8 ===========",
+      "2026-11-04T03:55:19+00:00 attempt device=8",
+      "2026-11-04T03:55:37+00:00 device=8 rc=0",
+      "=========== trying ASCEND_RT_VISIBLE_DEVICES=8 ===========",
+      "2026-11-04T03:55:54+00:00 attempt device=8",
+      "2026-11-04T03:56:56+00:00 device=8 rc=0",
+      "=========== trying ASCEND_RT_VISIBLE_DEVICES=8 ===========",
+      "2026-11-04T03:57:11+00:00 attempt device=8",
+      "2026-11-04T03:58:25+00:00 device=8 rc=0"
+    ],
+    "device_hygiene_protocol": [
+      "run 前 npu-smi 确认目标 Phy-ID AICore=0 且无他人进程",
+      "run 前 3 轮 canary（matmul + nn.Embedding + synchronize）",
+      "canary 失败 → 换下一个空闲 Phy-ID（候选 8/10/12/14/9），不在同一卡连续重试",
+      "运行中 >90s 无进展 → faulthandler 自动 dump Python 栈定位卡死算子",
+      "事件写入 logs/device_events.log 并进报告"
+    ],
+    "device_fault_incident": {
+      "what": "首轮 npu_align 在 ProSSTEmbeddings.forward 首算子 >420s 不返回：进程 197%CPU、wchan=eventfd_read、npu-smi AICore=0、无报错",
+      "root_cause": "共享机 device 侧先前发生过 ErrCode=507034(vector core timeout)/507035(vector core exception)（Lead 从 /root/ascend/log/debug/plog/ 取证，涉多个无关 pid），残留 device context 污染后续 run",
+      "resolution": "kill -9 后同 device 同脚本重跑即通过（fp32 p50=22.86ms，canary ok）；此后所有 run 均带 canary"
+    }
+  },
+  "conclusions": [
+    "NPU forward 跑通且可复现：canary 通过后 fp32 L=77 forward p50 21.3-22.9ms（跨两次 run）",
+    "fp32 对齐：max_abs=0.0443 / mean_abs=0.0058 / argmax 77/77=100% / cos=0.9999994 / zero-shot delta Spearman=0.999916",
+    "bf16 与 fp16 在小 batch 短序列上相对 fp32 无收益（launch-bound，21.1-21.3ms 同一水平），但 max_abs 放大到 0.15/0.080，argmax 仍 100% 一致 → 本项目建议 fp32 或 fp32+图模式，而非半精度",
+    "真正有效的是图模式：npugraph_ex 把 forward 从 21.25ms 压到 10.90ms（相对 eager NPU 1.95x，相对 CPU 基线 102x）",
+    "batch 几乎免费：bs4/bs8 的 p50 与 bs1 同量级（26-28ms），per-sample 成本降到 3.3-6.9ms（341-375x/样本）",
+    "e2e 瓶颈已从 forward 转到 CPU 结构量化：e2e 5.07s(CPU) → 3.64s(NPU forward) → 3.33s(量化 GVP 也上 NPU)，量化仍占 99% 以上"
+  ]
+}

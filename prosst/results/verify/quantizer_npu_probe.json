@@ -1,0 +1,153 @@
+{
+ "device": "8",
+ "torch": "2.10.0+cpu",
+ "cann_env_sourced": true,
+ "npu_available": true,
+ "npu_name": "Ascend910_9382",
+ "canary": {
+  "ok": true,
+  "sum": 3957.83
+ },
+ "quantizer_load_s": 0.0964,
+ "model_params": 5898042,
+ "kmeans_type": "list",
+ "kmeans_class": "KMeans",
+ "kmeans_centers": [
+  2048,
+  256
+ ],
+ "kmeans_inertia_present": true,
+ "cpu_generate_graph": {
+  "n": 5,
+  "p50_ms": 8.31,
+  "min_ms": 7.555,
+  "max_ms": 8.518,
+  "all_ms": [
+   7.56,
+   7.73,
+   8.31,
+   8.39,
+   8.52
+  ]
+ },
+ "n_anchors_built_per_call": 75,
+ "n_residues": 75,
+ "cpu_subgraph_all_anchors_one_call": {
+  "n": 3,
+  "p50_ms": 41.578,
+  "min_ms": 38.648,
+  "max_ms": 43.544,
+  "all_ms": [
+   38.65,
+   41.58,
+   43.54
+  ]
+ },
+ "redundancy": {
+  "outer_calls_in_process_pdb_file": 75,
+  "anchors_rebuilt_per_call": 75,
+  "total_subgraphs_built": 5625,
+  "needed": 75,
+  "factor": 75
+ },
+ "cpu_gvp_forward": {
+  "n": 5,
+  "p50_ms": 610.121,
+  "min_ms": 588.259,
+  "max_ms": 646.401,
+  "all_ms": [
+   588.26,
+   608.8,
+   610.12,
+   616.23,
+   646.4
+  ]
+ },
+ "embedding_dtype": "torch.float32",
+ "centers_dtype": "float64",
+ "cpu_kmeans_predict_sklearn": {
+  "n": 5,
+  "p50_ms": 4.32,
+  "min_ms": 4.301,
+  "max_ms": 5.187,
+  "all_ms": [
+   4.3,
+   4.31,
+   4.32,
+   4.41,
+   5.19
+  ]
+ },
+ "npu_gvp_forward_fp32": {
+  "n": 10,
+  "p50_ms": 19.817,
+  "min_ms": 19.739,
+  "max_ms": 19.934,
+  "all_ms": [
+   19.74,
+   19.75,
+   19.75,
+   19.76,
+   19.81,
+   19.82,
+   19.82,
+   19.86,
+   19.86,
+   19.93
+  ]
+ },
+ "gvp_parity_vs_cpu": {
+  "max_abs": 2.592802047729492e-06,
+  "cos": 0.999999463558197
+ },
+ "npu_kmeans_cdist_argmin": {
+  "n": 10,
+  "p50_ms": 0.168,
+  "min_ms": 0.162,
+  "max_ms": 0.255,
+  "all_ms": [
+   0.16,
+   0.16,
+   0.16,
+   0.16,
+   0.17,
+   0.17,
+   0.17,
+   0.17,
+   0.18,
+   0.25
+  ]
+ },
+ "kmeans_label_agreement": {
+  "equal": true,
+  "n": 75,
+  "mismatch": 0
+ },
+ "npu_quantizer_fixed_single_pass": {
+  "n": 5,
+  "p50_ms": 73.913,
+  "min_ms": 73.159,
+  "max_ms": 74.545,
+  "all_ms": [
+   73.16,
+   73.91,
+   73.91,
+   74.4,
+   74.55
+  ]
+ },
+ "npu_quantizer_fixed_single_pass_labels_equal": true,
+ "cpu_quantizer_fixed_single_pass": {
+  "n": 3,
+  "p50_ms": 714.339,
+  "min_ms": 713.465,
+  "max_ms": 727.17,
+  "all_ms": [
+   713.47,
+   714.34,
+   727.17
+  ]
+ },
+ "cpu_quantizer_upstream_e2e_s": 3.665,
+ "upstream_labels_equal_to_fixed": true
+}

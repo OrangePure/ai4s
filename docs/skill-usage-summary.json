@@ -1,0 +1,26 @@
+{
+ "total": 14,
+ "by_agent": {
+  "lead": 2,
+  "p2m-migrator": 5,
+  "prosst-migrator": 7
+ },
+ "by_skill": {
+  "remote-cann-development": 1,
+  "npu-arch": 2,
+  "model-infer-migrator": 3,
+  "model-infer-runtime-debug": 3,
+  "ascendc-env-check": 2,
+  "model-infer-precision-debug": 2,
+  "model-infer-graph-mode": 1
+ },
+ "distinct_skills": 7,
+ "by_phase": {
+  "env": 3,
+  "baseline": 3,
+  "migration": 3,
+  "verify": 3,
+  "optimize": 1,
+  "report": 1
+ }
+}

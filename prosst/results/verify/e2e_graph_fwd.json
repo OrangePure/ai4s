@@ -1,0 +1,62 @@
+{
+ "device": "8",
+ "torch": "2.10.0+cpu",
+ "canary": true,
+ "quant_labels_equal_ref": true,
+ "e2e_quant_eager_fwd_eager": {
+  "n": 7,
+  "p50_ms": 45.88,
+  "p90_ms": 46.22,
+  "min_ms": 45.44,
+  "max_ms": 46.24,
+  "all_ms": [
+   45.4,
+   45.6,
+   45.9,
+   45.9,
+   45.9,
+   46.2,
+   46.2
+  ]
+ },
+ "e2e_quant_eager_fwd_graph_fp32": {
+  "n": 7,
+  "p50_ms": 37.51,
+  "p90_ms": 37.55,
+  "min_ms": 37.37,
+  "max_ms": 37.62,
+  "all_ms": [
+   37.4,
+   37.5,
+   37.5,
+   37.5,
+   37.5,
+   37.5,
+   37.6
+  ]
+ },
+ "e2e_quant_eager_fwd_graph_bf16": {
+  "n": 7,
+  "p50_ms": 37.68,
+  "p90_ms": 37.74,
+  "min_ms": 37.56,
+  "max_ms": 39.24,
+  "all_ms": [
+   37.6,
+   37.6,
+   37.6,
+   37.7,
+   37.7,
+   37.7,
+   39.2
+  ]
+ },
+ "refs": {
+  "cpu_upstream_e2e_ms": 4431.3,
+  "track_cpu_e2e_ms": 5072.2,
+  "round2_e2e_ms": 48.77
+ },
+ "best_e2e_ms": 37.51,
+ "speedup_vs_cpu_upstream": 118.1,
+ "speedup_vs_track_cpu": 135.2
+}

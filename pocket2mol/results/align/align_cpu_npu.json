@@ -1,0 +1,336 @@
+{
+  "timestamp": "2026-11-04T04:05:33+0000",
+  "device_env": "12",
+  "cases": {
+    "init": {
+      "cpu_forward_ms": 6085.35,
+      "npu_forward_ms": 523.89,
+      "tensors": [
+        {
+          "name": "encoder[0]",
+          "shape": [
+            473,
+            256
+          ],
+          "max_abs": 6.198883056640625e-06,
+          "mean_abs": 7.184170272012125e-07,
+          "max_rel": 6.825669629506592e-07,
+          "cosine": 1.0000011920928955,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 9.081721305847168
+        },
+        {
+          "name": "encoder[1]",
+          "shape": [
+            473,
+            64,
+            3
+          ],
+          "max_abs": 8.225440979003906e-06,
+          "mean_abs": 5.373011617848533e-07,
+          "max_rel": 1.3985639952807105e-06,
+          "cosine": 1.0000016689300537,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 5.88134765625
+        },
+        {
+          "name": "frontier_pred[0]",
+          "shape": [
+            473,
+            1
+          ],
+          "max_abs": 1.430511474609375e-05,
+          "mean_abs": 2.475829433024046e-06,
+          "max_rel": 6.544052553181245e-07,
+          "cosine": 0.9999999403953552,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 21.859718322753906
+        },
+        {
+          "name": "pos_predictor[0]",
+          "shape": [
+            36,
+            3,
+            3
+          ],
+          "max_abs": 4.589557647705078e-06,
+          "mean_abs": 5.995360083943524e-07,
+          "max_rel": 1.2862692528869957e-06,
+          "cosine": 1.0000001192092896,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 3.5681159496307373
+        },
+        {
+          "name": "pos_predictor[1]",
+          "shape": [
+            36,
+            3,
+            3
+          ],
+          "max_abs": 5.7220458984375e-06,
+          "mean_abs": 6.122353397586267e-07,
+          "max_rel": 1.3259807474241825e-07,
+          "cosine": 1.0000001192092896,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 43.1533088684082
+        },
+        {
+          "name": "pos_predictor[2]",
+          "shape": [
+            36,
+            3,
+            3
+          ],
+          "max_abs": 8.344650268554688e-07,
+          "mean_abs": 1.779860951955925e-07,
+          "max_rel": 5.909309948037844e-07,
+          "cosine": 0.9999999403953552,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 1.4121192693710327
+        },
+        {
+          "name": "pos_predictor[3]",
+          "shape": [
+            36,
+            3
+          ],
+          "max_abs": 3.5762786865234375e-07,
+          "mean_abs": 1.1658779186518586e-07,
+          "max_rel": 6.259105589379033e-07,
+          "cosine": 1.0000001192092896,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 0.5713721513748169
+        },
+        {
+          "name": "field[0]",
+          "shape": [
+            108,
+            7
+          ],
+          "max_abs": 4.00543212890625e-05,
+          "mean_abs": 3.9007977647997905e-06,
+          "max_rel": 5.157173291081563e-06,
+          "cosine": 1.0,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 7.766719818115234
+        },
+        {
+          "name": "field[1]",
+          "shape": [
+            0,
+            4
+          ],
+          "empty": true
+        }
+      ],
+      "argmax": [
+        {
+          "name": "field_y_cls_argmax",
+          "argmax_agreement": 1.0,
+          "n_rows": 108
+        },
+        {
+          "name": "frontier_sign_agreement",
+          "agreement": 1.0,
+          "n": 473
+        }
+      ]
+    },
+    "step": {
+      "cpu_forward_ms": 6126.29,
+      "npu_forward_ms": 210.82,
+      "tensors": [
+        {
+          "name": "encoder[0]",
+          "shape": [
+            475,
+            256
+          ],
+          "max_abs": 5.245208740234375e-06,
+          "mean_abs": 7.218801556518883e-07,
+          "max_rel": 5.826396431984904e-07,
+          "cosine": 1.0000009536743164,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 9.00249195098877
+        },
+        {
+          "name": "encoder[1]",
+          "shape": [
+            475,
+            64,
+            3
+          ],
+          "max_abs": 1.0788440704345703e-05,
+          "mean_abs": 5.490155672305264e-07,
+          "max_rel": 1.824240939640731e-06,
+          "cosine": 1.0,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 5.913934230804443
+        },
+        {
+          "name": "frontier_pred[0]",
+          "shape": [
+            2,
+            1
+          ],
+          "max_abs": 6.67572021484375e-06,
+          "mean_abs": 3.814697265625e-06,
+          "max_rel": 7.516804316765047e-07,
+          "cosine": 0.9999998807907104,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 8.881061553955078
+        },
+        {
+          "name": "pos_predictor[0]",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "max_abs": 9.98377799987793e-07,
+          "mean_abs": 2.986440961194603e-07,
+          "max_rel": 8.539915370420204e-07,
+          "cosine": 1.0,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 1.1690722703933716
+        },
+        {
+          "name": "pos_predictor[1]",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "max_abs": 3.814697265625e-06,
+          "mean_abs": 3.178914482759865e-07,
+          "max_rel": 1.026398877002066e-07,
+          "cosine": 1.0000001192092896,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 37.165836334228516
+        },
+        {
+          "name": "pos_predictor[2]",
+          "shape": [
+            2,
+            3,
+            3
+          ],
+          "max_abs": 1.7881393432617188e-07,
+          "mean_abs": 8.0300701199576e-08,
+          "max_rel": 2.0154850233211619e-07,
+          "cosine": 1.0,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 0.8872005343437195
+        },
+        {
+          "name": "pos_predictor[3]",
+          "shape": [
+            2,
+            3
+          ],
+          "max_abs": 1.7881393432617188e-07,
+          "mean_abs": 1.1424223345102291e-07,
+          "max_rel": 3.860268975586223e-07,
+          "cosine": 1.0,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 0.46321624517440796
+        },
+        {
+          "name": "field[0]",
+          "shape": [
+            6,
+            7
+          ],
+          "max_abs": 3.695487976074219e-05,
+          "mean_abs": 9.195103302772623e-06,
+          "max_rel": 2.1099867808516137e-06,
+          "cosine": 0.9999999403953552,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 17.514270782470703
+        },
+        {
+          "name": "field[1]",
+          "shape": [
+            12,
+            4
+          ],
+          "max_abs": 3.814697265625e-05,
+          "mean_abs": 4.419203378347447e-06,
+          "max_rel": 1.7281031432503369e-06,
+          "cosine": 0.9999998807907104,
+          "nan_cpu": 0,
+          "nan_npu": 0,
+          "cpu_absmax": 22.07447624206543
+        }
+      ],
+      "argmax": [
+        {
+          "name": "field_y_cls_argmax",
+          "argmax_agreement": 1.0,
+          "n_rows": 6
+        },
+        {
+          "name": "field_edge_pred_argmax",
+          "argmax_agreement": 1.0,
+          "n_rows": 12
+        },
+        {
+          "name": "frontier_sign_agreement",
+          "agreement": 1.0,
+          "n": 2
+        }
+      ]
+    }
+  },
+  "env_cpu": {
+    "timestamp": "2026-11-04T04:05:33+0000",
+    "hostname": "notebook-rn-2026101511553296684sj-s18ua-0",
+    "python": "3.10.12",
+    "torch": "2.10.0+cpu",
+    "device": "cpu",
+    "device_type": "cpu",
+    "cpu_count": 640,
+    "torch_geometric": "2.8.1",
+    "rdkit": "2026.09.1"
+  },
+  "env_npu": {
+    "timestamp": "2026-11-04T04:05:35+0000",
+    "hostname": "notebook-rn-2026101511553296684sj-s18ua-0",
+    "python": "3.10.12",
+    "torch": "2.10.0+cpu",
+    "device": "npu",
+    "device_type": "npu",
+    "cpu_count": 640,
+    "torch_geometric": "2.8.1",
+    "rdkit": "2026.09.1",
+    "torch_npu": "2.10.0.post4",
+    "npu_device_name": "Ascend910_9382",
+    "ascend_rt_visible_devices": "12",
+    "npu_device_count": 1
+  },
+  "input": {
+    "pdb": "/root/npu-migration-lab/repos/Pocket2Mol/example/4yhj.pdb",
+    "n_protein_atoms": 473,
+    "caseA_n_compose": 473,
+    "caseB_n_compose": 475,
+    "caseB_n_ligand_ctx": 2,
+    "knn_k": 48
+  },
+  "knn_edge_index_identical": true
+}

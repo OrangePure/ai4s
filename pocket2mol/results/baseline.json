@@ -1,0 +1,389 @@
+{
+  "generated_at": null,
+  "notes": [
+    "One shared measurement config is used for CPU and NPU end-to-end episodes: num_samples=2, beam_size=2, max_steps=4, seed from configs/sample_for_pdb.yml (2020). Small on purpose: CPU forward is ~5 s on a pinned single core, so the episode cost is kept comparable.",
+    "The upstream default (num_samples=100, beam_size=300, max_steps=50) was NOT used for timing; validity is measured on a separate larger run (see validity_run).",
+    "PyG k-NN is provided by utils/pyg_shim.py (pyg-lib has no Ascend build); shim is verified in migration/logs/verify_shim_{cpu,npu}.json"
+  ],
+  "environment": {
+    "cpu": {
+      "timestamp": "2026-11-04T03:56:50+0000",
+      "hostname": "notebook-rn-2026101511553296684sj-s18ua-0",
+      "python": "3.10.12",
+      "torch": "2.10.0+cpu",
+      "device": "cpu",
+      "device_type": "cpu",
+      "cpu_count": 640,
+      "torch_geometric": "2.8.1",
+      "rdkit": "2026.09.1"
+    },
+    "npu": {
+      "timestamp": "2026-11-04T03:59:08+0000",
+      "hostname": "notebook-rn-2026101511553296684sj-s18ua-0",
+      "python": "3.10.12",
+      "torch": "2.10.0+cpu",
+      "device": "npu",
+      "device_type": "npu",
+      "cpu_count": 640,
+      "torch_geometric": "2.8.1",
+      "rdkit": "2026.09.1",
+      "torch_npu": "2.10.0.post4",
+      "npu_device_name": "Ascend910_9382",
+      "ascend_rt_visible_devices": "12",
+      "npu_device_count": 1
+    },
+    "npu_measurement_phy_id": 12,
+    "npu_measurement_note": "ASCEND_RT_VISIBLE_DEVICES=12 == npu-smi Phy-ID 12; occupancy recorded at measurement time in migration/logs/occupancy_*.json; shared host, noise risk noted in track_report.md"
+  },
+  "config": {
+    "seed": 2020,
+    "num_samples": 2,
+    "beam_size": 2,
+    "max_steps": 4,
+    "threshold": {
+      "focal_threshold": 0.5,
+      "pos_threshold": 0.25,
+      "element_threshold": 0.3,
+      "hasatom_threshold": 0.6,
+      "bond_threshold": 0.4
+    },
+    "threads": 1
+  },
+  "cpu": {
+    "end_to_end": {
+      "n_runs_measured": 7,
+      "n_runs_warmup": 1,
+      "total_ms": {
+        "n": 7,
+        "min": 47368.533,
+        "p50": 49229.656,
+        "p90": 49904.212,
+        "mean": 49034.209,
+        "max": 50458.566
+      },
+      "forward_p50_per_run": [
+        5066.427,
+        5199.681,
+        5283.453,
+        5260.652,
+        5270.944,
+        5303.994,
+        5491.231
+      ],
+      "forward_p90_per_run": [
+        5558.816,
+        5685.991,
+        5649.195,
+        5404.405,
+        5310.833,
+        5450.723,
+        5800.607
+      ],
+      "validity_rate_median": 0.0,
+      "device": "cpu",
+      "timestamp": "2026-11-04T03:56:50+0000",
+      "config": {
+        "seed": 2020,
+        "num_samples": 2,
+        "beam_size": 2,
+        "max_steps": 4,
+        "threshold": {
+          "focal_threshold": 0.5,
+          "pos_threshold": 0.25,
+          "element_threshold": 0.3,
+          "hasatom_threshold": 0.6,
+          "bond_threshold": 0.4
+        },
+        "threads": 1
+      },
+      "tag": "cpu_baseline_chip-none"
+    },
+    "single_step": {
+      "repeats": 5,
+      "n_protein_atoms": 473,
+      "n_ligand_ctx_atoms": 1,
+      "get_next_ms": {
+        "n": 5,
+        "min": 4902.33,
+        "p50": 5299.203,
+        "p90": 5370.547,
+        "mean": 5237.933,
+        "max": 5395.484
+      },
+      "total_ms": {
+        "n": 5,
+        "min": 4902.612,
+        "p50": 5299.456,
+        "p90": 5370.803,
+        "mean": 5238.191,
+        "max": 5395.741
+      },
+      "device": "cpu"
+    },
+    "threads16_control": {
+      "n_runs_measured": 3,
+      "n_runs_warmup": 1,
+      "total_ms": {
+        "n": 3,
+        "min": 27030.426,
+        "p50": 27441.356,
+        "p90": 29895.016,
+        "mean": 28326.738,
+        "max": 30508.431
+      },
+      "forward_p50_per_run": [
+        2503.7,
+        2581.518,
+        3201.009
+      ],
+      "forward_p90_per_run": [
+        4260.569,
+        3707.736,
+        4469.432
+      ],
+      "validity_rate_median": 0.0,
+      "device": "cpu",
+      "timestamp": "2026-11-04T04:04:05+0000",
+      "config": {
+        "seed": 2020,
+        "num_samples": 2,
+        "beam_size": 2,
+        "max_steps": 4,
+        "threshold": {
+          "focal_threshold": 0.5,
+          "pos_threshold": 0.25,
+          "element_threshold": 0.3,
+          "hasatom_threshold": 0.6,
+          "bond_threshold": 0.4
+        },
+        "threads": 16
+      },
+      "tag": "cpu_threads16"
+    }
+  },
+  "npu": {
+    "end_to_end": {
+      "n_runs_measured": 7,
+      "n_runs_warmup": 1,
+      "total_ms": {
+        "n": 7,
+        "min": 16765.349,
+        "p50": 19711.411,
+        "p90": 24744.613,
+        "mean": 20298.338,
+        "max": 24894.959
+      },
+      "forward_p50_per_run": [
+        1084.816,
+        794.612,
+        678.711,
+        620.701,
+        823.527,
+        713.39,
+        631.714
+      ],
+      "forward_p90_per_run": [
+        2121.103,
+        1351.418,
+        1113.301,
+        1036.407,
+        2115.385,
+        1053.526,
+        943.527
+      ],
+      "validity_rate_median": 0.0,
+      "device": "npu",
+      "timestamp": "2026-11-04T03:59:08+0000",
+      "config": {
+        "seed": 2020,
+        "num_samples": 2,
+        "beam_size": 2,
+        "max_steps": 4,
+        "threshold": {
+          "focal_threshold": 0.5,
+          "pos_threshold": 0.25,
+          "element_threshold": 0.3,
+          "hasatom_threshold": 0.6,
+          "bond_threshold": 0.4
+        },
+        "threads": null
+      },
+      "tag": "npu_baseline_phy12"
+    },
+    "single_step": {
+      "repeats": 9,
+      "n_protein_atoms": 473,
+      "n_ligand_ctx_atoms": 1,
+      "get_next_ms": {
+        "n": 9,
+        "min": 437.441,
+        "p50": 472.256,
+        "p90": 571.749,
+        "mean": 503.529,
+        "max": 642.833
+      },
+      "total_ms": {
+        "n": 9,
+        "min": 438.729,
+        "p50": 473.327,
+        "p90": 573.119,
+        "mean": 504.893,
+        "max": 643.08
+      },
+      "device": "npu"
+    }
+  },
+  "validity_run": {
+    "n_samples_requested": 8,
+    "beam_size": 8,
+    "max_steps": 25,
+    "finished": 2,
+    "failed": 0,
+    "failed_reconstruction": 0,
+    "failed_fragments": 0,
+    "duplicate": 0,
+    "validity_rate": 1.0,
+    "total_ms": 171430.006,
+    "n_forwards": 200,
+    "n_steps": 25,
+    "terminated_reason": "max_steps",
+    "molecules": [
+      {
+        "smiles": "CC(=O)NC1CC(n2ccccc2=O)OC1=CC=O",
+        "n_atoms": 19,
+        "average_logp": [
+          -0.12985585267689395,
+          1.0233209862050923,
+          -0.4095271803796523,
+          -0.06149620082152149,
+          -0.09210245311260223
+        ]
+      },
+      {
+        "smiles": "COC1C=CC=CC1=C1OC(n2ccccc2=O)CC1NC(C)=O",
+        "n_atoms": 24,
+        "average_logp": [
+          -0.15215398140818517,
+          1.3390158338396223,
+          -0.3543505880234567,
+          -0.05128135118757087,
+          -0.1186070442199707
+        ]
+      }
+    ]
+  },
+  "pyg_impl": {
+    "impl": "utils.pyg_shim (torch.cdist + topk, PyG-2.8 wrapper semantics)",
+    "pyg_lib_available": false,
+    "torch": "2.10.0+cpu"
+  },
+  "occupancy": [
+    {
+      "file": "occupancy_after_npu_episodes.json",
+      "data": {
+        "timestamp": "2026-11-04T04:01:54+00:00",
+        "phy_id": 12,
+        "env_ASCEND_RT_VISIBLE_DEVICES": "12",
+        "parsed": {
+          "chip": "0",
+          "phy": "12",
+          "bus": "",
+          "0000:85:00.0": "",
+          "aicore_pct": "0",
+          "mem_used": "0",
+          "mem_total": "0",
+          "hbm_used": "3167",
+          "hbm_total": "65536"
+        },
+        "raw_row": "| 0     12                  | 0000:85:00.0  | 0                    0    / 0                3167 / 65536            |"
+      }
+    },
+    {
+      "file": "occupancy_final.json",
+      "data": {
+        "timestamp": "2026-11-04T04:06:18+00:00",
+        "phy_id": 12,
+        "env_ASCEND_RT_VISIBLE_DEVICES": "12",
+        "parsed": {
+          "chip": "0",
+          "phy": "12",
+          "bus": "",
+          "0000:85:00.0": "",
+          "aicore_pct": "0",
+          "mem_used": "0",
+          "mem_total": "0",
+          "hbm_used": "3167",
+          "hbm_total": "65536"
+        },
+        "raw_row": "| 0     12                  | 0000:85:00.0  | 0                    0    / 0                3167 / 65536            |"
+      }
+    },
+    {
+      "file": "occupancy_npu_baseline.json",
+      "data": {
+        "timestamp": "2026-11-04T03:58:49+00:00",
+        "phy_id": 12,
+        "env_ASCEND_RT_VISIBLE_DEVICES": "12",
+        "parsed": {
+          "chip": "0",
+          "phy": "12",
+          "bus": "",
+          "0000:85:00.0": "",
+          "aicore_pct": "0",
+          "mem_used": "0",
+          "mem_total": "0",
+          "hbm_used": "3167",
+          "hbm_total": "65536"
+        },
+        "raw_row": "| 0     12                  | 0000:85:00.0  | 0                    0    / 0                3167 / 65536            |"
+      }
+    },
+    {
+      "file": "occupancy_smoke_npu.json",
+      "data": {
+        "timestamp": "2026-11-04T03:53:52+00:00",
+        "phy_id": 12,
+        "env_ASCEND_RT_VISIBLE_DEVICES": "12",
+        "parsed": {
+          "chip": "0",
+          "phy": "12",
+          "bus": "",
+          "0000:85:00.0": "",
+          "aicore_pct": "0",
+          "mem_used": "0",
+          "mem_total": "0",
+          "hbm_used": "3167",
+          "hbm_total": "65536"
+        },
+        "raw_row": "| 0     12                  | 0000:85:00.0  | 0                    0    / 0                3167 / 65536            |"
+      }
+    },
+    {
+      "file": "occupancy_smoke_npu_after.json",
+      "data": {
+        "timestamp": "2026-11-04T03:54:48+00:00",
+        "phy_id": 12,
+        "env_ASCEND_RT_VISIBLE_DEVICES": "12",
+        "parsed": {
+          "chip": "0",
+          "phy": "12",
+          "bus": "",
+          "0000:85:00.0": "",
+          "aicore_pct": "0",
+          "mem_used": "0",
+          "mem_total": "0",
+          "hbm_used": "3167",
+          "hbm_total": "65536"
+        },
+        "raw_row": "| 0     12                  | 0000:85:00.0  | 0                    0    / 0                3167 / 65536            |"
+      }
+    }
+  ],
+  "npu_vs_cpu": {
+    "end_to_end_p50_speedup": 2.5,
+    "cpu_p50_ms": 49229.656,
+    "npu_p50_ms": 19711.411,
+    "forward_p50_speedup": 6.9,
+    "single_step_speedup": 11.22
+  }
+}

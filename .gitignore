@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.so
+.venv/
+venv/
+
+# runtime output
+outputs/
+out/
+*.sdf.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# logs produced by ad-hoc runs (curated evidence logs are committed explicitly)
+*_nohup.log

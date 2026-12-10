@@ -1,0 +1,158 @@
+{
+  "tag": "npu_validity_phy12",
+  "notes": "",
+  "mode": "validity",
+  "env": {
+    "timestamp": "2026-11-04T04:02:32+0000",
+    "hostname": "notebook-rn-2026101511553296684sj-s18ua-0",
+    "python": "3.10.12",
+    "torch": "2.10.0+cpu",
+    "device": "npu",
+    "device_type": "npu",
+    "cpu_count": 640,
+    "torch_geometric": "2.8.1",
+    "rdkit": "2026.09.1",
+    "torch_npu": "2.10.0.post4",
+    "npu_device_name": "Ascend910_9382",
+    "ascend_rt_visible_devices": "12",
+    "npu_device_count": 1
+  },
+  "repo": "/root/npu-migration-lab/repos/Pocket2Mol",
+  "pyg_impl": {
+    "impl": "utils.pyg_shim (torch.cdist + topk, PyG-2.8 wrapper semantics)",
+    "pyg_lib_available": false,
+    "torch": "2.10.0+cpu"
+  },
+  "pocket": {
+    "pdb": "/root/npu-migration-lab/repos/Pocket2Mol/example/4yhj.pdb",
+    "n_protein_atoms": 473
+  },
+  "config": {
+    "seed": 2020,
+    "num_samples": 8,
+    "beam_size": 8,
+    "max_steps": 25,
+    "threshold": {
+      "focal_threshold": 0.5,
+      "pos_threshold": 0.25,
+      "element_threshold": 0.3,
+      "hasatom_threshold": 0.6,
+      "bond_threshold": 0.4
+    },
+    "threads": null
+  },
+  "model_build_ms": 3036.334,
+  "episodes": {
+    "all_runs": [
+      {
+        "seed": 2020,
+        "total_ms": 171430.006,
+        "init_ms": 11015.713,
+        "n_steps_executed": 25,
+        "terminated_reason": "max_steps",
+        "n_forwards": 200,
+        "forward_ms": {
+          "n": 200,
+          "min": 63.931,
+          "p50": 699.197,
+          "p90": 1222.844,
+          "mean": 801.699,
+          "max": 5178.201
+        },
+        "step_ms": {
+          "n": 25,
+          "min": 4017.661,
+          "p50": 5927.814,
+          "p90": 9030.717,
+          "mean": 6416.559,
+          "max": 14473.444
+        },
+        "finished": 2,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 1.0,
+        "molecules": [
+          {
+            "smiles": "CC(=O)NC1CC(n2ccccc2=O)OC1=CC=O",
+            "n_atoms": 19,
+            "average_logp": [
+              -0.12985585267689395,
+              1.0233209862050923,
+              -0.4095271803796523,
+              -0.06149620082152149,
+              -0.09210245311260223
+            ]
+          },
+          {
+            "smiles": "COC1C=CC=CC1=C1OC(n2ccccc2=O)CC1NC(C)=O",
+            "n_atoms": 24,
+            "average_logp": [
+              -0.15215398140818517,
+              1.3390158338396223,
+              -0.3543505880234567,
+              -0.05128135118757087,
+              -0.1186070442199707
+            ]
+          }
+        ],
+        "run_index": 0,
+        "is_warmup": false
+      }
+    ],
+    "summary": {
+      "n_runs_measured": 1,
+      "n_runs_warmup": 0,
+      "total_ms": {
+        "n": 1,
+        "min": 171430.006,
+        "p50": 171430.006,
+        "p90": 171430.006,
+        "mean": 171430.006,
+        "max": 171430.006
+      },
+      "forward_ms_p50_per_run": [
+        699.197
+      ],
+      "forward_ms_p90_per_run": [
+        1222.844
+      ],
+      "validity_rate_median": 1.0,
+      "per_run": [
+        {
+          "seed": 2020,
+          "total_ms": 171430.006,
+          "init_ms": 11015.713,
+          "n_steps_executed": 25,
+          "terminated_reason": "max_steps",
+          "n_forwards": 200,
+          "forward_ms": {
+            "n": 200,
+            "min": 63.931,
+            "p50": 699.197,
+            "p90": 1222.844,
+            "mean": 801.699,
+            "max": 5178.201
+          },
+          "step_ms": {
+            "n": 25,
+            "min": 4017.661,
+            "p50": 5927.814,
+            "p90": 9030.717,
+            "mean": 6416.559,
+            "max": 14473.444
+          },
+          "finished": 2,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 1.0,
+          "run_index": 0,
+          "is_warmup": false
+        }
+      ]
+    }
+  }
+}

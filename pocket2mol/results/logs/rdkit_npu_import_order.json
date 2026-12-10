@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-11-04T03:28:29+0000",
+  "host": "notebook-rn-2026101511553296684sj-s18ua-0",
+  "env": {
+    "ASCEND_RT_VISIBLE_DEVICES": "4",
+    "LD_LIBRARY_PATH_head": [
+      "/usr/local/Ascend/cann-9.1.0/cann-9.1.0/lib64",
+      "/usr/local/Ascend/cann-9.1.0/cann-9.1.0/lib64/plugin/opskernel",
+      "/usr/local/Ascend/cann-9.1.0/cann-9.1.0/lib64/plugin/nnengine"
+    ]
+  },
+  "cases": {
+    "A_torch_npu_then_rdkit": {
+      "returncode": -11,
+      "fatal_signal": -11,
+      "final_marker_reached": false,
+      "stdout": [
+        "MARK_torch_npu_ok"
+      ],
+      "stderr_tail": [],
+      "elapsed_s": 5.81
+    },
+    "B_npu_op_then_rdkit": {
+      "returncode": -11,
+      "fatal_signal": -11,
+      "final_marker_reached": true,
+      "stdout": [
+        "MARK_npu_op_ok"
+      ],
+      "stderr_tail": [
+        "[W1104 03:28:43.885015460 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())"
+      ],
+      "elapsed_s": 8.15
+    },
+    "C_rdkit_then_torch_npu": {
+      "returncode": 0,
+      "fatal_signal": null,
+      "final_marker_reached": true,
+      "stdout": [
+        "MARK_rdkit_ok",
+        "MARK_npu_op_ok"
+      ],
+      "stderr_tail": [
+        "[W1104 03:28:50.064336230 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())"
+      ],
+      "elapsed_s": 9.86
+    },
+    "D_rdkit_then_torch_then_npu_op": {
+      "returncode": 0,
+      "fatal_signal": null,
+      "final_marker_reached": true,
+      "stdout": [
+        "MARK_rdkit_ok",
+        "MARK_npu_op_ok"
+      ],
+      "stderr_tail": [
+        "[W1104 03:29:00.163890970 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())"
+      ],
+      "elapsed_s": 9.81
+    },
+    "E_rdbase_then_torch_npu_then_rdkit": {
+      "returncode": -11,
+      "fatal_signal": -11,
+      "final_marker_reached": false,
+      "stdout": [
+        "MARK_rdbase_ok"
+      ],
+      "stderr_tail": [
+        "[W1104 03:29:10.153754290 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())"
+      ],
+      "elapsed_s": 7.56
+    }
+  },
+  "conclusion": "Importing rdkit.Chem AFTER torch_npu is loaded/initialised kills the process with SIGSEGV inside rdkit.DataStructs.cDataStructs. Importing rdkit.Chem BEFORE torch/torch_npu works. Workaround applied: every Pocket2Mol runner imports rdkit.Chem first."
+}

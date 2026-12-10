@@ -1,0 +1,93 @@
+{
+ "device": "8",
+ "torch": "2.10.0+cpu",
+ "canary": true,
+ "npu_name": "Ascend910_9382",
+ "reference_labels_n": 75,
+ "fast_build_tensors_cpu": {
+  "n": 3,
+  "p50_ms": 5.32,
+  "p90_ms": 5.47,
+  "min_ms": 5.25,
+  "max_ms": 5.47,
+  "all_ms": [
+   5.2,
+   5.3,
+   5.5
+  ]
+ },
+ "pyg_subgraph_build_cpu": {
+  "n": 3,
+  "p50_ms": 46.92,
+  "p90_ms": 47.39,
+  "min_ms": 46.66,
+  "max_ms": 47.39,
+  "all_ms": [
+   46.7,
+   46.9,
+   47.4
+  ]
+ },
+ "labels_equal_fast_vs_upstream": true,
+ "labels_mismatch_fast_vs_upstream": 0,
+ "labels_equal_pyg_vs_upstream": true,
+ "quant_fast_fp32": {
+  "n": 5,
+  "p50_ms": 26.37,
+  "p90_ms": 26.44,
+  "min_ms": 26.26,
+  "max_ms": 26.44,
+  "all_ms": [
+   26.3,
+   26.3,
+   26.4,
+   26.4,
+   26.4
+  ]
+ },
+ "variants": {
+  "bf16": {
+   "labels_equal_ref": false,
+   "mismatch": 1,
+   "latency_ms": {
+    "n": 5,
+    "p50_ms": 21.16,
+    "p90_ms": 21.21,
+    "min_ms": 21.08,
+    "max_ms": 21.21,
+    "all_ms": [
+     21.1,
+     21.1,
+     21.2,
+     21.2,
+     21.2
+    ]
+   }
+  },
+  "npugraph_ex_fp32": {
+   "error": "RuntimeError: copy_between_host_and_device_opapi:../torch_npu/csrc/aten/ops/op_api/CopyKernelOpApi.cpp:55 NPU function error: aclrtMemcpy, error code is 107030\n[ERROR] 2026-11-04-07:54:38 (PID:3839401, Device:0, RankID:-1) ERR00100 PTA call acl api failed.\n[PID: 3839401] 2026-11-04-07:54:38.260.078 Not_Supported(EE1016): Synchronizing a stream failed. Reason: Stream (stream_id=45) during the capture stage is no",
+   "tb": "eError: copy_between_host_and_device_opapi:../torch_npu/csrc/aten/ops/op_api/CopyKernelOpApi.cpp:55 NPU function error: aclrtMemcpy, error code is 107030\n[ERROR] 2026-11-04-07:54:38 (PID:3839401, Device:0, RankID:-1) ERR00100 PTA call acl api failed.\n[PID: 3839401] 2026-11-04-07:54:38.260.078 Not_Supported(EE1016): Synchronizing a stream failed. Reason: Stream (stream_id=45) during the capture stage is not supported.\nTraceBack (most recent call last):\n        rtStreamSynchronize execution failed, reason=stream is captured[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]\n        Synchronous memory copy failed. Reason: The current thread 3839401 is in the capture state and the current operation cannot be performed. Check whether the mode set by the aclmdlRICaptureBegin API supports the current operation. This operation is supported only in the RELAXED mode. The mode set using the aclmdlRICaptureBegin API is GLOBAL(0), and the capture mode of the current thread is GLOBAL(0).\n        rtMemcpy execution failed, reason=operation not permitted when a stream is capturing and the specified capture mode is not relaxed[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]\n\n"
+  }
+ },
+ "e2e_fast_fp32": {
+  "n": 5,
+  "p50_ms": 51.03,
+  "p90_ms": 53.6,
+  "min_ms": 50.9,
+  "max_ms": 53.6,
+  "all_ms": [
+   50.9,
+   51.0,
+   51.0,
+   51.7,
+   53.6
+  ]
+ },
+ "baseline_refs": {
+  "cpu_upstream_e2e_ms": 4431.3,
+  "track_cpu_e2e_ms": 5072.2,
+  "prev_best_e2e_ms": 95.71
+ },
+ "speedup_vs_cpu_upstream": 86.84,
+ "speedup_vs_prev_best": 1.88
+}

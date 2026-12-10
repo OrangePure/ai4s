@@ -1,0 +1,75 @@
+{
+  "tag": "npu_single_step_phy12",
+  "notes": "",
+  "mode": "single_step",
+  "env": {
+    "timestamp": "2026-11-04T04:02:03+0000",
+    "hostname": "notebook-rn-2026101511553296684sj-s18ua-0",
+    "python": "3.10.12",
+    "torch": "2.10.0+cpu",
+    "device": "npu",
+    "device_type": "npu",
+    "cpu_count": 640,
+    "torch_geometric": "2.8.1",
+    "rdkit": "2026.09.1",
+    "torch_npu": "2.10.0.post4",
+    "npu_device_name": "Ascend910_9382",
+    "ascend_rt_visible_devices": "12",
+    "npu_device_count": 1
+  },
+  "repo": "/root/npu-migration-lab/repos/Pocket2Mol",
+  "pyg_impl": {
+    "impl": "utils.pyg_shim (torch.cdist + topk, PyG-2.8 wrapper semantics)",
+    "pyg_lib_available": false,
+    "torch": "2.10.0+cpu"
+  },
+  "pocket": {
+    "pdb": "/root/npu-migration-lab/repos/Pocket2Mol/example/4yhj.pdb",
+    "n_protein_atoms": 473
+  },
+  "config": {
+    "seed": 2020,
+    "num_samples": 2,
+    "beam_size": 2,
+    "max_steps": 2,
+    "threshold": {
+      "focal_threshold": 0.5,
+      "pos_threshold": 0.25,
+      "element_threshold": 0.3,
+      "hasatom_threshold": 0.6,
+      "bond_threshold": 0.4
+    },
+    "threads": null
+  },
+  "model_build_ms": 3069.157,
+  "single_step": {
+    "repeats": 9,
+    "n_protein_atoms": 473,
+    "n_ligand_ctx_atoms": 1,
+    "parent_device": "cpu",
+    "move_ms": {
+      "n": 9,
+      "min": 0.247,
+      "p50": 1.289,
+      "p90": 1.913,
+      "mean": 1.363,
+      "max": 2.961
+    },
+    "get_next_ms": {
+      "n": 9,
+      "min": 437.441,
+      "p50": 472.256,
+      "p90": 571.749,
+      "mean": 503.529,
+      "max": 642.833
+    },
+    "total_ms": {
+      "n": 9,
+      "min": 438.729,
+      "p50": 473.327,
+      "p90": 573.119,
+      "mean": 504.893,
+      "max": 643.08
+    }
+  }
+}

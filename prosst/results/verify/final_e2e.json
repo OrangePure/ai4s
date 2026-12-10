@@ -1,0 +1,92 @@
+{
+ "device": "8",
+ "torch": "2.10.0+cpu",
+ "npu_name": "Ascend910_9382",
+ "canary": true,
+ "model_params": 117146880,
+ "quantizer_labels_equal": {
+  "upstream_vs_fixed_npu": true,
+  "n": 75,
+  "mismatch": 0
+ },
+ "sets": [
+  {
+   "id": "e2e_cpu_upstream",
+   "config": "upstream quantizer CPU + tokenize + CPU fp32 forward",
+   "latency": {
+    "n": 2,
+    "p50_ms": 4431.29,
+    "p90_ms": 4431.29,
+    "min_ms": 4313.17,
+    "max_ms": 4431.29,
+    "all_ms": [
+     4313.2,
+     4431.3
+    ]
+   },
+   "status": "ok",
+   "speedup_vs_cpu_upstream_e2e": 1.0
+  },
+  {
+   "id": "e2e_npu_quantcpu",
+   "config": "upstream quantizer CPU (75x redundant) + NPU fp32 forward",
+   "latency": {
+    "n": 3,
+    "p50_ms": 3703.76,
+    "p90_ms": 3707.99,
+    "min_ms": 3667.01,
+    "max_ms": 3707.99,
+    "all_ms": [
+     3667.0,
+     3703.8,
+     3708.0
+    ]
+   },
+   "status": "ok",
+   "speedup_vs_cpu_upstream_e2e": 1.2
+  },
+  {
+   "id": "e2e_npu_fixed",
+   "config": "fixed single-pass quantizer (GVP+KMeans NPU) + NPU fp32 forward",
+   "latency": {
+    "n": 5,
+    "p50_ms": 95.71,
+    "p90_ms": 96.48,
+    "min_ms": 94.43,
+    "max_ms": 96.48,
+    "all_ms": [
+     94.4,
+     94.6,
+     95.7,
+     95.8,
+     96.5
+    ]
+   },
+   "status": "ok",
+   "speedup_vs_cpu_upstream_e2e": 46.3
+  },
+  {
+   "id": "e2e_npu_fixed_graph",
+   "config": "fixed single-pass quantizer NPU + npugraph_ex bf16 forward",
+   "latency": {
+    "n": 3,
+    "p50_ms": 99.75,
+    "p90_ms": 8564.39,
+    "min_ms": 86.96,
+    "max_ms": 8564.39,
+    "all_ms": [
+     87.0,
+     99.8,
+     8564.4
+    ]
+   },
+   "status": "ok",
+   "speedup_vs_cpu_upstream_e2e": 44.42
+  }
+ ],
+ "cpu_baseline_reference_ms": 4431.29,
+ "track_previous": {
+  "cpu_e2e_p50": 5072.2,
+  "best_track_e2e_p50": 3328.1
+ }
+}

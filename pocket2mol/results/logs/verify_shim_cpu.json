@@ -1,0 +1,81 @@
+{
+  "device": "cpu",
+  "backend": {
+    "impl": "utils.pyg_shim (torch.cdist + topk)",
+    "pyg_lib_available": false,
+    "torch": "2.10.0+cpu"
+  },
+  "tests": {
+    "knn_k1": {
+      "shape": [
+        2,
+        41
+      ],
+      "exact_order_match": true,
+      "same_neighbour_sets": true
+    },
+    "knn_k8": {
+      "shape": [
+        2,
+        328
+      ],
+      "exact_order_match": true,
+      "same_neighbour_sets": true
+    },
+    "knn_k32": {
+      "shape": [
+        2,
+        1312
+      ],
+      "exact_order_match": true,
+      "same_neighbour_sets": true
+    },
+    "knn_k48": {
+      "shape": [
+        2,
+        1968
+      ],
+      "exact_order_match": true,
+      "same_neighbour_sets": true
+    },
+    "knn_graph_flow": {
+      "t2s_is_flip_of_s2t": true,
+      "shape": [
+        2,
+        1096
+      ],
+      "first_center_is_0": 0
+    },
+    "knn_graph_degree": {
+      "min": 8,
+      "max": 8
+    },
+    "radius_r1.5": {
+      "shape": [
+        2,
+        18
+      ],
+      "matches_bruteforce": true,
+      "max_neighbours": 2
+    },
+    "radius_r3.0": {
+      "shape": [
+        2,
+        139
+      ],
+      "matches_bruteforce": true,
+      "max_neighbours": 12
+    },
+    "empty": {
+      "knn_empty": [
+        2,
+        0
+      ],
+      "radius_empty": [
+        2,
+        0
+      ]
+    }
+  },
+  "pyg_stock": "ImportError: 'knn' requires 'pyg-lib>=0.6.0'"
+}

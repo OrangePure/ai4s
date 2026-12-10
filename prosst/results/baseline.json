@@ -1,0 +1,652 @@
+{
+  "meta": {
+    "timestamp": "2026-11-04T03:34:57+08:00",
+    "agent": "prosst-migrator",
+    "model": "AI4Protein/ProSST-2048",
+    "repo": "/root/npu-migration-lab/repos/ProSST",
+    "repo_commit": "57ecaacc01ea3220c8ec0f81750eaf9b4527d104",
+    "script": "baseline_cpu.py",
+    "seed": 42,
+    "torch_threads": 1,
+    "note": "median of 5 e2e / 7 forward reps after warmup; shared host, see host_loadavg"
+  },
+  "environment": {
+    "host": "notebook-rn-2026101511553296684sj-s18ua-0",
+    "cpu_count": 640,
+    "host_loadavg": [
+      "283.38",
+      "252.50",
+      "238.64"
+    ],
+    "cgroup_cpu_max": null,
+    "python": "3.10.12",
+    "torch": "2.10.0+cpu",
+    "torch_npu": "2.10.0.post4",
+    "transformers": "4.38.2",
+    "numpy": "1.26.4",
+    "dtype": "float32",
+    "device": "cpu",
+    "npu_used": false
+  },
+  "model": {
+    "num_params_m": 117.15,
+    "hidden_size": 768,
+    "num_layers": 12,
+    "num_heads": 12,
+    "vocab_size": 25,
+    "ss_vocab_size": 2051,
+    "position_embedding_type": "relative",
+    "pos_att_type": [
+      "aa2pos",
+      "pos2aa",
+      "aa2ss",
+      "ss2aa"
+    ],
+    "load_s": 0.282,
+    "quantizer_load_s": 0.103
+  },
+  "input": {
+    "pdb": "/root/npu-migration-lab/repos/ProSST/example_data/p1.pdb",
+    "residue_len": 75,
+    "token_len": 77,
+    "batch": 1,
+    "structure_vocab_size": 2048,
+    "ss_token_min": 12,
+    "ss_token_max": 2020,
+    "ss_ids_min": 1,
+    "ss_ids_max": 2023,
+    "masked_positions": [
+      1,
+      5,
+      11,
+      13,
+      29,
+      35,
+      36,
+      62,
+      64,
+      65,
+      70
+    ],
+    "n_masked": 11,
+    "masked_wt": [
+      "G",
+      "I",
+      "D",
+      "D",
+      "S",
+      "D",
+      "E",
+      "N",
+      "M",
+      "L",
+      "E"
+    ]
+  },
+  "timing": {
+    "e2e": {
+      "n": 5,
+      "p50_ms": 5072.248,
+      "p90_ms": 5779.159,
+      "min_ms": 4958.889,
+      "max_ms": 5779.159,
+      "all_ms": [
+        5072.248,
+        4958.889,
+        5067.28,
+        5727.577,
+        5779.159
+      ],
+      "mean_ms": 5321.031,
+      "stdev_ms": 355.694,
+      "config": "cpu_fp32_threads1",
+      "includes": "PdbQuantizer(structure quantization) + seq extract + tokenize + forward",
+      "n_warmup": 1,
+      "n_reps": 5
+    },
+    "forward_only": {
+      "n": 7,
+      "p50_ms": 1113.929,
+      "p90_ms": 1241.311,
+      "min_ms": 1054.234,
+      "max_ms": 1281.26,
+      "all_ms": [
+        1062.77,
+        1113.929,
+        1241.311,
+        1164.224,
+        1092.694,
+        1054.234,
+        1281.26
+      ],
+      "mean_ms": 1144.346,
+      "stdev_ms": 81.863,
+      "config": "cpu_fp32_threads1",
+      "n_warmup": 2,
+      "n_reps": 7
+    },
+    "tokenize_only": {
+      "n": 7,
+      "p50_ms": 0.224,
+      "p90_ms": 0.282,
+      "min_ms": 0.222,
+      "max_ms": 0.436,
+      "all_ms": [
+        0.436,
+        0.282,
+        0.229,
+        0.224,
+        0.224,
+        0.223,
+        0.222
+      ],
+      "mean_ms": 0.263,
+      "stdev_ms": 0.073,
+      "n_reps": 7
+    },
+    "quantizer_breakdown_ms": {
+      "subgraph_build": 3261.7,
+      "gvp_embed_plus_kmeans": 1755.9,
+      "note": "single instrumented call at the configured thread count"
+    },
+    "thread_sweep_forward": {
+      "1": {
+        "n": 3,
+        "p50_ms": 1208.109,
+        "p90_ms": 1299.78,
+        "min_ms": 1018.665,
+        "max_ms": 1299.78,
+        "all_ms": [
+          1208.109,
+          1299.78,
+          1018.665
+        ],
+        "mean_ms": 1175.518,
+        "stdev_ms": 117.056
+      },
+      "4": {
+        "n": 3,
+        "p50_ms": 13231.829,
+        "p90_ms": 13684.565,
+        "min_ms": 12896.418,
+        "max_ms": 13684.565,
+        "all_ms": [
+          12896.418,
+          13231.829,
+          13684.565
+        ],
+        "mean_ms": 13270.938,
+        "stdev_ms": 322.946
+      },
+      "16": {
+        "n": 3,
+        "p50_ms": 13378.395,
+        "p90_ms": 21118.621,
+        "min_ms": 12971.035,
+        "max_ms": 21118.621,
+        "all_ms": [
+          13378.395,
+          12971.035,
+          21118.621
+        ],
+        "mean_ms": 15822.684,
+        "stdev_ms": 3748.484
+      },
+      "64": {
+        "n": 3,
+        "p50_ms": 15797.072,
+        "p90_ms": 17507.507,
+        "min_ms": 13471.822,
+        "max_ms": 17507.507,
+        "all_ms": [
+          15797.072,
+          17507.507,
+          13471.822
+        ],
+        "mean_ms": 15592.134,
+        "stdev_ms": 1653.922
+      }
+    }
+  },
+  "logits": {
+    "shape": [
+      1,
+      77,
+      25
+    ],
+    "dtype": "torch.float32",
+    "stats": {
+      "min": -21.6919,
+      "max": 12.91672,
+      "mean": -3.662025,
+      "std": 6.35254,
+      "sum": -7049.397
+    },
+    "argmax_first12": [
+      9,
+      13,
+      14,
+      10,
+      7,
+      20,
+      11,
+      14,
+      12,
+      9,
+      15,
+      18
+    ],
+    "argmax_sample_positions": {
+      "5": 20,
+      "10": 15,
+      "20": 19,
+      "40": 18,
+      "60": 3,
+      "70": 11
+    },
+    "masked_top5": [
+      {
+        "pos": 1,
+        "wt": "G",
+        "top5": [
+          [
+            "M",
+            5.115
+          ],
+          [
+            "F",
+            -0.1971
+          ],
+          [
+            "Y",
+            -0.4876
+          ],
+          [
+            "A",
+            -0.563
+          ],
+          [
+            "V",
+            -0.5978
+          ]
+        ],
+        "top1": "M"
+      },
+      {
+        "pos": 5,
+        "wt": "I",
+        "top5": [
+          [
+            "V",
+            8.1787
+          ],
+          [
+            "I",
+            7.3055
+          ],
+          [
+            "L",
+            5.0613
+          ],
+          [
+            "F",
+            3.6185
+          ],
+          [
+            "M",
+            2.4391
+          ]
+        ],
+        "top1": "V"
+      },
+      {
+        "pos": 11,
+        "wt": "D",
+        "top5": [
+          [
+            "S",
+            1.7467
+          ],
+          [
+            "D",
+            1.7043
+          ],
+          [
+            "E",
+            1.1541
+          ],
+          [
+            "N",
+            0.6398
+          ],
+          [
+            "T",
+            0.5653
+          ]
+        ],
+        "top1": "S"
+      },
+      {
+        "pos": 13,
+        "wt": "D",
+        "top5": [
+          [
+            "D",
+            3.0758
+          ],
+          [
+            "N",
+            2.2773
+          ],
+          [
+            "T",
+            2.1095
+          ],
+          [
+            "S",
+            1.2036
+          ],
+          [
+            "G",
+            0.7334
+          ]
+        ],
+        "top1": "D"
+      },
+      {
+        "pos": 29,
+        "wt": "S",
+        "top5": [
+          [
+            "S",
+            1.8132
+          ],
+          [
+            "D",
+            1.0267
+          ],
+          [
+            "K",
+            0.9475
+          ],
+          [
+            "E",
+            0.9134
+          ],
+          [
+            "R",
+            0.5609
+          ]
+        ],
+        "top1": "S"
+      },
+      {
+        "pos": 35,
+        "wt": "D",
+        "top5": [
+          [
+            "D",
+            2.7589
+          ],
+          [
+            "N",
+            1.1661
+          ],
+          [
+            "T",
+            0.7236
+          ],
+          [
+            "Y",
+            0.6584
+          ],
+          [
+            "K",
+            0.6086
+          ]
+        ],
+        "top1": "D"
+      },
+      {
+        "pos": 36,
+        "wt": "E",
+        "top5": [
+          [
+            "K",
+            1.6565
+          ],
+          [
+            "R",
+            1.0565
+          ],
+          [
+            "A",
+            0.3857
+          ],
+          [
+            "S",
+            0.3707
+          ],
+          [
+            "N",
+            0.0791
+          ]
+        ],
+        "top1": "K"
+      },
+      {
+        "pos": 62,
+        "wt": "N",
+        "top5": [
+          [
+            "N",
+            4.5932
+          ],
+          [
+            "D",
+            3.204
+          ],
+          [
+            "H",
+            3.0736
+          ],
+          [
+            "S",
+            1.8781
+          ],
+          [
+            "Q",
+            1.8733
+          ]
+        ],
+        "top1": "N"
+      },
+      {
+        "pos": 64,
+        "wt": "M",
+        "top5": [
+          [
+            "T",
+            0.9666
+          ],
+          [
+            "K",
+            0.7875
+          ],
+          [
+            "Y",
+            0.6661
+          ],
+          [
+            "V",
+            0.4856
+          ],
+          [
+            "S",
+            0.4772
+          ]
+        ],
+        "top1": "T"
+      },
+      {
+        "pos": 65,
+        "wt": "L",
+        "top5": [
+          [
+            "E",
+            1.1253
+          ],
+          [
+            "V",
+            0.7453
+          ],
+          [
+            "T",
+            0.6061
+          ],
+          [
+            "I",
+            0.571
+          ],
+          [
+            "L",
+            0.3517
+          ]
+        ],
+        "top1": "E"
+      },
+      {
+        "pos": 70,
+        "wt": "E",
+        "top5": [
+          [
+            "K",
+            0.8142
+          ],
+          [
+            "T",
+            0.704
+          ],
+          [
+            "R",
+            0.6868
+          ],
+          [
+            "I",
+            0.2521
+          ],
+          [
+            "L",
+            0.0867
+          ]
+        ],
+        "top1": "K"
+      }
+    ],
+    "masked_top1_recovery": {
+      "n": 11,
+      "correct": 4,
+      "rate": 0.3636
+    }
+  },
+  "zeroshot": {
+    "method": "log_softmax(logits[:,1:-1,:]); delta = logp[mut]-logp[wt] (ProteinGYM zero-shot score form)",
+    "probe_positions": [
+      {
+        "pdb_pos_1based": 2,
+        "wt": "N",
+        "full_seq|masked_seq_delta": [
+          [
+            "K",
+            -2.6783
+          ],
+          [
+            "T",
+            -5.3461
+          ],
+          [
+            "D",
+            -6.3187
+          ]
+        ]
+      },
+      {
+        "pdb_pos_1based": 20,
+        "wt": "T",
+        "full_seq|masked_seq_delta": [
+          [
+            "L",
+            -1.6127
+          ],
+          [
+            "Y",
+            -2.1508
+          ],
+          [
+            "F",
+            -2.2309
+          ]
+        ]
+      },
+      {
+        "pdb_pos_1based": 38,
+        "wt": "G",
+        "full_seq|masked_seq_delta": [
+          [
+            "N",
+            -4.7814
+          ],
+          [
+            "K",
+            -5.6143
+          ],
+          [
+            "R",
+            -5.7527
+          ]
+        ]
+      },
+      {
+        "pdb_pos_1based": 56,
+        "wt": "E",
+        "full_seq|masked_seq_delta": [
+          [
+            "K",
+            -0.5742
+          ],
+          [
+            "A",
+            -0.6449
+          ],
+          [
+            "R",
+            -1.0631
+          ]
+        ]
+      },
+      {
+        "pdb_pos_1based": 74,
+        "wt": "A",
+        "full_seq|masked_seq_delta": [
+          [
+            "S",
+            -2.02
+          ],
+          [
+            "K",
+            -2.3972
+          ],
+          [
+            "E",
+            -2.4684
+          ]
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "inputs_npz": "/root/npu-migration-lab/runs/prosst/inputs.npz",
+    "cpu_logits": "/root/npu-migration-lab/runs/prosst/cpu_logits_fp32.npy"
+  },
+  "wall_s": 231.6
+}

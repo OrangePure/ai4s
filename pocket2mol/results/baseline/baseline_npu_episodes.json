@@ -1,0 +1,570 @@
+{
+  "tag": "npu_baseline_phy12",
+  "notes": "",
+  "mode": "episodes",
+  "env": {
+    "timestamp": "2026-11-04T03:59:08+0000",
+    "hostname": "notebook-rn-2026101511553296684sj-s18ua-0",
+    "python": "3.10.12",
+    "torch": "2.10.0+cpu",
+    "device": "npu",
+    "device_type": "npu",
+    "cpu_count": 640,
+    "torch_geometric": "2.8.1",
+    "rdkit": "2026.09.1",
+    "torch_npu": "2.10.0.post4",
+    "npu_device_name": "Ascend910_9382",
+    "ascend_rt_visible_devices": "12",
+    "npu_device_count": 1
+  },
+  "repo": "/root/npu-migration-lab/repos/Pocket2Mol",
+  "pyg_impl": {
+    "impl": "utils.pyg_shim (torch.cdist + topk, PyG-2.8 wrapper semantics)",
+    "pyg_lib_available": false,
+    "torch": "2.10.0+cpu"
+  },
+  "pocket": {
+    "pdb": "/root/npu-migration-lab/repos/Pocket2Mol/example/4yhj.pdb",
+    "n_protein_atoms": 473
+  },
+  "config": {
+    "seed": 2020,
+    "num_samples": 2,
+    "beam_size": 2,
+    "max_steps": 4,
+    "threshold": {
+      "focal_threshold": 0.5,
+      "pos_threshold": 0.25,
+      "element_threshold": 0.3,
+      "hasatom_threshold": 0.6,
+      "bond_threshold": 0.4
+    },
+    "threads": null
+  },
+  "model_build_ms": 3047.826,
+  "episodes": {
+    "all_runs": [
+      {
+        "seed": 2020,
+        "total_ms": 19766.204,
+        "init_ms": 12984.993,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 449.464,
+          "p50": 691.324,
+          "p90": 1282.22,
+          "mean": 847.02,
+          "max": 1538.834
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 1065.455,
+          "p50": 1501.706,
+          "p90": 2384.408,
+          "mean": 1695.2,
+          "max": 2711.933
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 0,
+        "is_warmup": true
+      },
+      {
+        "seed": 2020,
+        "total_ms": 24894.959,
+        "init_ms": 14525.181,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 533.957,
+          "p50": 1084.816,
+          "p90": 2121.103,
+          "mean": 1294.836,
+          "max": 2904.878
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 1336.323,
+          "p50": 2549.893,
+          "p90": 3720.41,
+          "mean": 2591.889,
+          "max": 3931.447
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 1,
+        "is_warmup": false
+      },
+      {
+        "seed": 2020,
+        "total_ms": 24644.382,
+        "init_ms": 17596.603,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 507.788,
+          "p50": 794.612,
+          "p90": 1351.418,
+          "mean": 879.956,
+          "max": 1503.153
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 1097.118,
+          "p50": 1867.993,
+          "p90": 2199.934,
+          "mean": 1761.867,
+          "max": 2214.366
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 2,
+        "is_warmup": false
+      },
+      {
+        "seed": 2020,
+        "total_ms": 19711.411,
+        "init_ms": 13290.9,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 551.182,
+          "p50": 678.711,
+          "p90": 1113.301,
+          "mean": 801.798,
+          "max": 1358.006
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 1137.188,
+          "p50": 1457.793,
+          "p90": 2124.297,
+          "mean": 1605.02,
+          "max": 2367.307
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 3,
+        "is_warmup": false
+      },
+      {
+        "seed": 2020,
+        "total_ms": 16765.349,
+        "init_ms": 11157.517,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 410.051,
+          "p50": 620.701,
+          "p90": 1036.407,
+          "mean": 699.829,
+          "max": 1100.21
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 936.607,
+          "p50": 1279.983,
+          "p90": 1872.359,
+          "mean": 1401.641,
+          "max": 2109.993
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 4,
+        "is_warmup": false
+      },
+      {
+        "seed": 2020,
+        "total_ms": 20719.467,
+        "init_ms": 11941.212,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 411.969,
+          "p50": 823.527,
+          "p90": 2115.385,
+          "mean": 1096.384,
+          "max": 3360.721
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 916.036,
+          "p50": 1458.849,
+          "p90": 3960.033,
+          "mean": 2194.251,
+          "max": 4943.268
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 5,
+        "is_warmup": false
+      },
+      {
+        "seed": 2020,
+        "total_ms": 17992.933,
+        "init_ms": 12115.093,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 417.05,
+          "p50": 713.39,
+          "p90": 1053.526,
+          "mean": 734.164,
+          "max": 1329.641
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 923.919,
+          "p50": 1343.341,
+          "p90": 2014.497,
+          "mean": 1469.136,
+          "max": 2265.944
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 6,
+        "is_warmup": false
+      },
+      {
+        "seed": 2020,
+        "total_ms": 17359.864,
+        "init_ms": 11638.387,
+        "n_steps_executed": 4,
+        "terminated_reason": "max_steps",
+        "n_forwards": 8,
+        "forward_ms": {
+          "n": 8,
+          "min": 489.339,
+          "p50": 631.714,
+          "p90": 943.527,
+          "mean": 714.683,
+          "max": 1176.606
+        },
+        "step_ms": {
+          "n": 4,
+          "min": 1175.565,
+          "p50": 1262.27,
+          "p90": 1813.627,
+          "mean": 1430.288,
+          "max": 2021.044
+        },
+        "finished": 0,
+        "failed": 0,
+        "failed_reconstruction": 0,
+        "failed_fragments": 0,
+        "duplicate": 0,
+        "validity_rate": 0.0,
+        "molecules": [],
+        "run_index": 7,
+        "is_warmup": false
+      }
+    ],
+    "summary": {
+      "n_runs_measured": 7,
+      "n_runs_warmup": 1,
+      "total_ms": {
+        "n": 7,
+        "min": 16765.349,
+        "p50": 19711.411,
+        "p90": 24744.613,
+        "mean": 20298.338,
+        "max": 24894.959
+      },
+      "forward_ms_p50_per_run": [
+        1084.816,
+        794.612,
+        678.711,
+        620.701,
+        823.527,
+        713.39,
+        631.714
+      ],
+      "forward_ms_p90_per_run": [
+        2121.103,
+        1351.418,
+        1113.301,
+        1036.407,
+        2115.385,
+        1053.526,
+        943.527
+      ],
+      "validity_rate_median": 0.0,
+      "per_run": [
+        {
+          "seed": 2020,
+          "total_ms": 24894.959,
+          "init_ms": 14525.181,
+          "n_steps_executed": 4,
+          "terminated_reason": "max_steps",
+          "n_forwards": 8,
+          "forward_ms": {
+            "n": 8,
+            "min": 533.957,
+            "p50": 1084.816,
+            "p90": 2121.103,
+            "mean": 1294.836,
+            "max": 2904.878
+          },
+          "step_ms": {
+            "n": 4,
+            "min": 1336.323,
+            "p50": 2549.893,
+            "p90": 3720.41,
+            "mean": 2591.889,
+            "max": 3931.447
+          },
+          "finished": 0,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 0.0,
+          "run_index": 1,
+          "is_warmup": false
+        },
+        {
+          "seed": 2020,
+          "total_ms": 24644.382,
+          "init_ms": 17596.603,
+          "n_steps_executed": 4,
+          "terminated_reason": "max_steps",
+          "n_forwards": 8,
+          "forward_ms": {
+            "n": 8,
+            "min": 507.788,
+            "p50": 794.612,
+            "p90": 1351.418,
+            "mean": 879.956,
+            "max": 1503.153
+          },
+          "step_ms": {
+            "n": 4,
+            "min": 1097.118,
+            "p50": 1867.993,
+            "p90": 2199.934,
+            "mean": 1761.867,
+            "max": 2214.366
+          },
+          "finished": 0,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 0.0,
+          "run_index": 2,
+          "is_warmup": false
+        },
+        {
+          "seed": 2020,
+          "total_ms": 19711.411,
+          "init_ms": 13290.9,
+          "n_steps_executed": 4,
+          "terminated_reason": "max_steps",
+          "n_forwards": 8,
+          "forward_ms": {
+            "n": 8,
+            "min": 551.182,
+            "p50": 678.711,
+            "p90": 1113.301,
+            "mean": 801.798,
+            "max": 1358.006
+          },
+          "step_ms": {
+            "n": 4,
+            "min": 1137.188,
+            "p50": 1457.793,
+            "p90": 2124.297,
+            "mean": 1605.02,
+            "max": 2367.307
+          },
+          "finished": 0,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 0.0,
+          "run_index": 3,
+          "is_warmup": false
+        },
+        {
+          "seed": 2020,
+          "total_ms": 16765.349,
+          "init_ms": 11157.517,
+          "n_steps_executed": 4,
+          "terminated_reason": "max_steps",
+          "n_forwards": 8,
+          "forward_ms": {
+            "n": 8,
+            "min": 410.051,
+            "p50": 620.701,
+            "p90": 1036.407,
+            "mean": 699.829,
+            "max": 1100.21
+          },
+          "step_ms": {
+            "n": 4,
+            "min": 936.607,
+            "p50": 1279.983,
+            "p90": 1872.359,
+            "mean": 1401.641,
+            "max": 2109.993
+          },
+          "finished": 0,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 0.0,
+          "run_index": 4,
+          "is_warmup": false
+        },
+        {
+          "seed": 2020,
+          "total_ms": 20719.467,
+          "init_ms": 11941.212,
+          "n_steps_executed": 4,
+          "terminated_reason": "max_steps",
+          "n_forwards": 8,
+          "forward_ms": {
+            "n": 8,
+            "min": 411.969,
+            "p50": 823.527,
+            "p90": 2115.385,
+            "mean": 1096.384,
+            "max": 3360.721
+          },
+          "step_ms": {
+            "n": 4,
+            "min": 916.036,
+            "p50": 1458.849,
+            "p90": 3960.033,
+            "mean": 2194.251,
+            "max": 4943.268
+          },
+          "finished": 0,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 0.0,
+          "run_index": 5,
+          "is_warmup": false
+        },
+        {
+          "seed": 2020,
+          "total_ms": 17992.933,
+          "init_ms": 12115.093,
+          "n_steps_executed": 4,
+          "terminated_reason": "max_steps",
+          "n_forwards": 8,
+          "forward_ms": {
+            "n": 8,
+            "min": 417.05,
+            "p50": 713.39,
+            "p90": 1053.526,
+            "mean": 734.164,
+            "max": 1329.641
+          },
+          "step_ms": {
+            "n": 4,
+            "min": 923.919,
+            "p50": 1343.341,
+            "p90": 2014.497,
+            "mean": 1469.136,
+            "max": 2265.944
+          },
+          "finished": 0,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 0.0,
+          "run_index": 6,
+          "is_warmup": false
+        },
+        {
+          "seed": 2020,
+          "total_ms": 17359.864,
+          "init_ms": 11638.387,
+          "n_steps_executed": 4,
+          "terminated_reason": "max_steps",
+          "n_forwards": 8,
+          "forward_ms": {
+            "n": 8,
+            "min": 489.339,
+            "p50": 631.714,
+            "p90": 943.527,
+            "mean": 714.683,
+            "max": 1176.606
+          },
+          "step_ms": {
+            "n": 4,
+            "min": 1175.565,
+            "p50": 1262.27,
+            "p90": 1813.627,
+            "mean": 1430.288,
+            "max": 2021.044
+          },
+          "finished": 0,
+          "failed": 0,
+          "failed_reconstruction": 0,
+          "failed_fragments": 0,
+          "duplicate": 0,
+          "validity_rate": 0.0,
+          "run_index": 7,
+          "is_warmup": false
+        }
+      ]
+    }
+  }
+}

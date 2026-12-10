@@ -1,0 +1,1 @@
+{"timestamp":"2026-11-04T04:06:18+00:00","phy_id":12,"env_ASCEND_RT_VISIBLE_DEVICES":"12","parsed":{"chip":"0","phy":"12","bus":"","0000:85:00.0":"","aicore_pct":"0","mem_used":"0","mem_total":"0","hbm_used":"3167","hbm_total":"65536"},"raw_row":"| 0     12                  | 0000:85:00.0  | 0                    0    / 0                3167 / 65536            |"}

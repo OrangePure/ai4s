@@ -1,0 +1,109 @@
+{
+ "device": "8",
+ "torch": "2.10.0+cpu",
+ "canary": true,
+ "labels_equal_eager": true,
+ "gvp_eager_dev": {
+  "n": 10,
+  "p50_ms": 19.61,
+  "p90_ms": 19.82,
+  "min_ms": 19.59,
+  "max_ms": 19.83,
+  "all_ms": [
+   19.6,
+   19.6,
+   19.6,
+   19.6,
+   19.6,
+   19.6,
+   19.6,
+   19.7,
+   19.8,
+   19.8
+  ]
+ },
+ "labels_equal_graph": true,
+ "gvp_graph": {
+  "n": 10,
+  "p50_ms": 21.23,
+  "p90_ms": 21.23,
+  "min_ms": 21.2,
+  "max_ms": 21.25,
+  "all_ms": [
+   21.2,
+   21.2,
+   21.2,
+   21.2,
+   21.2,
+   21.2,
+   21.2,
+   21.2,
+   21.2,
+   21.2
+  ]
+ },
+ "e2e_fast_eager": {
+  "n": 5,
+  "p50_ms": 48.77,
+  "p90_ms": 50.79,
+  "min_ms": 48.71,
+  "max_ms": 50.79,
+  "all_ms": [
+   48.7,
+   48.7,
+   48.8,
+   48.8,
+   50.8
+  ]
+ },
+ "e2e_fast_graph": {
+  "n": 5,
+  "p50_ms": 50.86,
+  "p90_ms": 51.01,
+  "min_ms": 50.77,
+  "max_ms": 51.01,
+  "all_ms": [
+   50.8,
+   50.8,
+   50.9,
+   50.9,
+   51.0
+  ]
+ },
+ "fwd_graph_bf16": {
+  "n": 5,
+  "p50_ms": 12.06,
+  "p90_ms": 13.4,
+  "min_ms": 11.67,
+  "max_ms": 13.4,
+  "all_ms": [
+   11.7,
+   11.7,
+   12.1,
+   12.9,
+   13.4
+  ]
+ },
+ "e2e_quant_graph_fwd_graph": {
+  "n": 5,
+  "p50_ms": 52.22,
+  "p90_ms": 61.31,
+  "min_ms": 50.74,
+  "max_ms": 61.31,
+  "all_ms": [
+   50.7,
+   52.2,
+   52.2,
+   59.2,
+   61.3
+  ]
+ },
+ "refs": {
+  "cpu_upstream_e2e_ms": 4431.3,
+  "track_cpu_e2e_ms": 5072.2,
+  "prev_round_e2e_ms": 51.03
+ },
+ "best_e2e_ms": 48.77,
+ "speedup_vs_cpu_upstream": 90.9,
+ "speedup_vs_track_cpu": 104.0
+}
